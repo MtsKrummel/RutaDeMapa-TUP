@@ -1,0 +1,56 @@
+// Mapa del nivel 2: Resistencia (grafo dirigido y ponderado). Una línea por lugar o por calle.
+// V;nombre;x;y             -> lugar y su posición en pantalla
+// A;origen;destino;litros  -> calle de mano única y la nafta que consume
+V;Plaza 25 de Mayo;335;350
+V;Villa Río Negro;100;150
+V;Laguna Argüello;300;110
+V;UTN;460;150
+V;Domo del Centenario;600;110
+V;Catedral;210;260
+V;Casa de Gobierno;460;260
+V;Parque 2 de Febrero;600;290
+V;Terminal de Ómnibus;90;430
+V;Hospital Perrando;220;480
+V;Fogón de los Arrieros;450;460
+V;UNNE;610;490
+A;Plaza 25 de Mayo;Catedral;2
+A;Plaza 25 de Mayo;Casa de Gobierno;3
+A;Plaza 25 de Mayo;Fogón de los Arrieros;4
+A;Plaza 25 de Mayo;Hospital Perrando;5
+A;Villa Río Negro;Laguna Argüello;6
+A;Villa Río Negro;Catedral;6
+A;Villa Río Negro;Terminal de Ómnibus;5
+A;Laguna Argüello;Villa Río Negro;6
+A;Laguna Argüello;UTN;5
+A;Laguna Argüello;Catedral;3
+A;Laguna Argüello;Plaza 25 de Mayo;11
+A;UTN;Laguna Argüello;5
+A;UTN;Domo del Centenario;5
+A;UTN;Casa de Gobierno;5
+A;Domo del Centenario;UTN;5
+A;Domo del Centenario;Parque 2 de Febrero;5
+A;Domo del Centenario;Casa de Gobierno;7
+A;Catedral;Villa Río Negro;6
+A;Catedral;Laguna Argüello;3
+A;Catedral;Plaza 25 de Mayo;2
+A;Catedral;Hospital Perrando;6
+A;Casa de Gobierno;UTN;5
+A;Casa de Gobierno;Domo del Centenario;7
+A;Casa de Gobierno;Plaza 25 de Mayo;3
+A;Casa de Gobierno;Parque 2 de Febrero;5
+A;Parque 2 de Febrero;Domo del Centenario;5
+A;Parque 2 de Febrero;Casa de Gobierno;5
+A;Parque 2 de Febrero;UNNE;5
+A;Terminal de Ómnibus;Villa Río Negro;5
+A;Terminal de Ómnibus;Hospital Perrando;6
+A;Terminal de Ómnibus;Plaza 25 de Mayo;9
+A;Hospital Perrando;Catedral;6
+A;Hospital Perrando;Plaza 25 de Mayo;5
+A;Hospital Perrando;Fogón de los Arrieros;4
+A;Hospital Perrando;Terminal de Ómnibus;6
+A;Fogón de los Arrieros;Plaza 25 de Mayo;4
+A;Fogón de los Arrieros;UNNE;5
+A;Fogón de los Arrieros;Hospital Perrando;4
+A;UNNE;Parque 2 de Febrero;5
+A;UNNE;Fogón de los Arrieros;5
+A;UNNE;Casa de Gobierno;14

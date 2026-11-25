@@ -1,0 +1,4 @@
+// Ranking (de mejor a peor). nombre;puntos;aciertos;nivel
+matias;3390;3;2
+matias;2475;4;1
+matias;1350;1;3

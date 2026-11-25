@@ -1,0 +1,34 @@
+// Árbol de campaña en PRE-ORDEN. Acertar -> hijo derecho, fallar -> hijo izquierdo.
+// nombre;segundos;multiplicador;niebla  -> una etapa
+// #                                     -> hijo vacío
+Primer viaje;60;1;0
+Paseo tranquilo;75;1;0
+Vuelta a casa;80;1;0
+Domingo;90;1;0
+#
+#
+Recuperación;70;1;10
+#
+#
+Segunda chance;60;1;10
+Repaso;60;2;10
+#
+#
+Revancha;50;2;20
+#
+#
+Hora pico;45;2;15
+Niebla ligera;45;2;25
+Atajo dudoso;50;2;25
+#
+#
+Niebla espesa;40;3;40
+#
+#
+Tormenta mágica;35;3;35
+Luna llena;35;3;45
+#
+#
+Gran final;30;4;50
+#
+#
