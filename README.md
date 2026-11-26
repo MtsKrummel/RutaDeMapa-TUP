@@ -1,4 +1,4 @@
-# Ruta en Mapa Mágico — Game Jam Java II
+# El Peor GPS del Mundo — Game Jam Java II
 
 Juego 2D en Java (solo librería estándar, Java 11+) construido sobre el **kit de la cátedra**
 ([jmgoya/Game-Java](https://github.com/jmgoya/Game-Java)). El jugador elige una de **tres ciudades** (lugares reales de
