@@ -1,34 +1,42 @@
-// Árbol de campaña en PRE-ORDEN. Acertar -> hijo derecho, fallar -> hijo izquierdo.
-// nombre;segundos;multiplicador;niebla  -> una etapa
-// #                                     -> hijo vacío
-Primer viaje;60;1;0
-Paseo tranquilo;75;1;0
-Vuelta a casa;80;1;0
-Domingo;90;1;0
+// Árbol de campaña en PRE-ORDEN. Acertar -> hijo derecho (el mapa crece), fallar -> hijo izquierdo.
+// nombre;fase;segundos;multiplicador;niebla  -> una ronda (fase 1: 3 rutas, 2: 6 rutas, 3: 12 rutas)
+// #                                          -> hijo vacío
+Microcentro;1;30;1;0
+Microcentro: revancha;1;30;1;0
+Microcentro: última vida;1;30;1;0
+#
+Resistencia: última vida;2;20;2;10
+#
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Recuperación;70;1;10
+Resistencia: revancha;2;20;2;10
+Resistencia: última vida;2;20;2;10
+#
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Segunda chance;60;1;10
-Repaso;60;2;10
+Gran Resistencia: revancha;3;10;3;20
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Revancha;50;2;20
+#
+Resistencia;2;20;2;10
+Resistencia: revancha;2;20;2;10
+Resistencia: última vida;2;20;2;10
+#
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Hora pico;45;2;15
-Niebla ligera;45;2;25
-Atajo dudoso;50;2;25
+Gran Resistencia: revancha;3;10;3;20
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Niebla espesa;40;3;40
+#
+Gran Resistencia;3;10;3;20
+Gran Resistencia: revancha;3;10;3;20
+Gran Resistencia: última vida;3;10;3;20
 #
 #
-Tormenta mágica;35;3;35
-Luna llena;35;3;45
-#
-#
-Gran final;30;4;50
 #
 #

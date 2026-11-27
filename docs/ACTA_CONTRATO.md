@@ -1,6 +1,6 @@
 # Acta de contrato — Día 1
 
-**Equipo:** ____________ **Juego:** Ruta en Mapa Mágico **Fecha:** ___ / ___ / 2026
+**Equipo:** ____________ **Juego:** El Peor GPS del Mundo **Fecha:** ___ / ___ / 2026
 
 ## 1. Reparto de módulos
 
@@ -37,7 +37,7 @@
 - A → D: el árbol de campaña (`NodoBinario<Etapa>` para navegar) y el ABB para el ranking. A → C: el ABB para la tabla de Markov.
 - A/C → D: `InterpreteDestino.interpretar(texto) → Barrio` usando el trie.
 - B → D: el grafo del mapa y los caminos (Dijkstra, BFS, DFS) como `Lista<Barrio>`.
-- C → D: nombres generados (ciudad y rutas).
+- C → D: nombres generados para las rutas (y uno de muestra para el menú).
 - D → todos: `ListaEnlazada`, `PilaEnlazada`, `ColaEnlazada` (implementan las interfaces `Lista`, `Pila`, `Cola` del kit, verificadas con `verificador.PruebaMisEstructuras`) y `ColaPrioridad`, primer día.
 - Motor, escenas, entrada y temporizador: los del **kit** (no se modifican). Las listas que se pasan entre módulos son `ListaEnlazada<T>`.
 
@@ -45,9 +45,9 @@
 
 | Archivo | Línea |
 |---|---|
-| `datos/mapa_chica.txt`, `mapa_mediana.txt`, `mapa_enorme.txt` (uno por nivel) | `V;Plaza 25 de Mayo;360;320` · `A;Plaza 25 de Mayo;Catedral;4` |
-| `datos/campania.txt` | `Hora pico;45;2;15` · `#` (hijo vacío). Pre-orden. |
-| `datos/ranking.txt` | `Ana;640;4;2` (nombre;puntos;aciertos;nivel) |
+| `datos/mapa.txt` (un solo mapa; cada lugar con su fase) | `V;Plaza 25 de Mayo;394;315;1` · `A;Plaza 25 de Mayo;Catedral;2` |
+| `datos/campania.txt` | `Resistencia: revancha;2;20;2;10` (nombre;fase;segundos;multiplicador;niebla) · `#` (hijo vacío). Pre-orden. |
+| `datos/ranking.txt` | `Ana;640;4;2` (nombre;puntos;aciertos;fase) |
 | `datos/corpus_ciudades.txt` | `Valdoria` |
 
 Comentarios con `//`. Codificación UTF-8.
@@ -55,7 +55,7 @@ Comentarios con `//`. Codificación UTF-8.
 ## 5. Valores repetidos
 
 - ABB: no se insertan repetidos (`compareTo == 0`).
-- Ranking: mismo nombre + puntos + aciertos = un solo registro. Máximo 10: se elimina el peor.
+- Ranking: mismo nombre + puntos + aciertos + fase = un solo registro. Máximo 10: se elimina el peor.
 - Grafo: arista repetida actualiza el peso.
 
 ## 6. Estados sin sucesores (Markov)

@@ -1,6 +1,7 @@
 package juego.reglas;
 
 import arboles.ArbolBinario;
+import estructuras.Iterador;
 import estructuras.ListaEnlazada;
 import grafos.Grafo;
 
@@ -22,206 +23,162 @@ public final class DatosIniciales {
     private DatosIniciales() {
     }
 
-    public static final int CANTIDAD_NIVELES = 3;
+    /** Cantidad de fases del mapa: cada acierto lo agranda hasta la fase 3. */
+    public static final int FASES = Barrio.FASE_MAXIMA;
 
-    /** Nombre de cada nivel (ciudad). */
-    public static String nombreNivel(int nivel) {
-        switch (nivel) {
+    /** Nombre de la parte de la ciudad que se ve en cada fase. */
+    public static String nombreFase(int fase) {
+        switch (fase) {
             case 1: return "Microcentro";
             case 2: return "Resistencia";
             case 3: return "Gran Resistencia";
-            default: throw new IllegalArgumentException("Nivel inexistente: " + nivel);
+            default: throw new IllegalArgumentException("Fase inexistente: " + fase);
         }
     }
 
-    public static String descripcionNivel(int nivel) {
-        switch (nivel) {
-            case 1: return "Alrededor de la Plaza 25 de Mayo";
-            case 2: return "El centro y sus alrededores";
-            case 3: return "De Puerto Vilelas al Aeropuerto";
-            default: throw new IllegalArgumentException("Nivel inexistente: " + nivel);
+    /** Segundos para elegir la ruta en cada fase: 30, 20 y 10. */
+    public static int segundosFase(int fase) {
+        switch (fase) {
+            case 1: return 30;
+            case 2: return 20;
+            case 3: return 10;
+            default: throw new IllegalArgumentException("Fase inexistente: " + fase);
         }
     }
 
-    /** Mapa inicial de cada nivel (1 = chica, 2 = mediana, 3 = enorme). */
-    public static Grafo<Barrio> mapa(int nivel) {
-        switch (nivel) {
-            case 1: return mapaChico();
-            case 2: return mapaMediano();
-            case 3: return mapaEnorme();
-            default: throw new IllegalArgumentException("Nivel inexistente: " + nivel);
-        }
+    /** Niebla (porcentaje de calles con el consumo oculto) en cada fase: 0, 10 y 20. */
+    public static int nieblaFase(int fase) {
+        return (fase - 1) * 10;
     }
 
     /**
-     * Nivel 1 — Microcentro de Resistencia (6 lugares).
+     * El ÚNICO mapa del juego: 30 lugares de Gran Resistencia en una grilla de 6 columnas por 5 filas.
+     * Cada lugar dice en qué fase aparece:
+     *  - fase 1 (6 lugares): el Microcentro, el bloque del medio (2 filas x 3 columnas).
+     *  - fase 2 (+6 = 12):   una fila arriba y otra abajo del Microcentro.
+     *  - fase 3 (+18 = 30):  todo el borde de la ciudad.
      * Las posiciones son aproximadas: respetan más o menos dónde queda cada lugar, no la escala real.
+     * El orden importa: los lugares se agregan fase por fase y la Plaza 25 de Mayo va primero (es el inicio).
      */
-    public static Grafo<Barrio> mapaChico() {
+    public static Grafo<Barrio> mapa() {
         Grafo<Barrio> g = new Grafo<>();
-        lugar(g, "Plaza 25 de Mayo", 360, 320);
-        lugar(g, "Catedral", 190, 200);
-        lugar(g, "UTN", 370, 120);
-        lugar(g, "Casa de Gobierno", 560, 200);
-        lugar(g, "Fogón de los Arrieros", 560, 460);
-        lugar(g, "Hospital Perrando", 170, 460);
+        // Fase 1: Microcentro (filas 2 y 3, columnas 3 a 5)
+        lugar(g, "Plaza 25 de Mayo", 394, 315, 1);
+        lugar(g, "UTN", 281, 205, 1);
+        lugar(g, "Catedral", 394, 205, 1);
+        lugar(g, "Casa de Gobierno", 507, 205, 1);
+        lugar(g, "Hospital Perrando", 281, 315, 1);
+        lugar(g, "Fogón de los Arrieros", 507, 315, 1);
+        // Fase 2: Resistencia (fila de arriba y fila de abajo del Microcentro)
+        lugar(g, "Laguna Argüello", 281, 95, 2);
+        lugar(g, "Villa Río Negro", 394, 95, 2);
+        lugar(g, "Domo del Centenario", 507, 95, 2);
+        lugar(g, "Terminal de Ómnibus", 281, 425, 2);
+        lugar(g, "Parque 2 de Febrero", 394, 425, 2);
+        lugar(g, "UNNE", 507, 425, 2);
+        // Fase 3: Gran Resistencia (todo el borde)
+        lugar(g, "Golf Club", 62, 95, 3);
+        lugar(g, "Barrio Toba", 168, 95, 3);
+        lugar(g, "Villa Don Enrique", 620, 95, 3);
+        lugar(g, "Villa Prosperidad", 62, 205, 3);
+        lugar(g, "Villa San Martín", 168, 205, 3);
+        lugar(g, "Club For Ever", 620, 205, 3);
+        lugar(g, "Villa Libertad", 62, 315, 3);
+        lugar(g, "Barrio Güiraldes", 168, 315, 3);
+        lugar(g, "Museo de las Esculturas", 620, 315, 3);
+        lugar(g, "Villa Alvear", 62, 425, 3);
+        lugar(g, "Parque de la Democracia", 168, 425, 3);
+        lugar(g, "Estadio Centenario", 620, 425, 3);
+        lugar(g, "Aeropuerto", 62, 535, 3);
+        lugar(g, "Santa Inés", 168, 535, 3);
+        lugar(g, "Villa Luzuriaga", 281, 535, 3);
+        lugar(g, "Provincias Unidas", 394, 535, 3);
+        lugar(g, "Barrio Emerenciano", 507, 535, 3);
+        lugar(g, "Puerto Vilelas", 620, 535, 3);
 
-        calle(g, "Plaza 25 de Mayo", "Catedral");
-        calle(g, "Plaza 25 de Mayo", "UTN");
-        calle(g, "Plaza 25 de Mayo", "Casa de Gobierno");
-        calle(g, "Plaza 25 de Mayo", "Fogón de los Arrieros");
-        calle(g, "Plaza 25 de Mayo", "Hospital Perrando");
-        calle(g, "Catedral", "UTN");
-        calle(g, "UTN", "Casa de Gobierno");
-        calle(g, "Casa de Gobierno", "Fogón de los Arrieros");
-        calle(g, "Fogón de los Arrieros", "Hospital Perrando");
-        calle(g, "Hospital Perrando", "Catedral");
-        atajo(g, "UTN", "Hospital Perrando");
-        atajo(g, "Fogón de los Arrieros", "UTN");
-        return g;
-    }
-
-    /** Nivel 2 — Resistencia (12 lugares). */
-    public static Grafo<Barrio> mapaMediano() {
-        Grafo<Barrio> g = new Grafo<>();
-        lugar(g, "Plaza 25 de Mayo", 335, 350);
-        lugar(g, "Villa Río Negro", 100, 150);
-        lugar(g, "Laguna Argüello", 300, 110);
-        lugar(g, "UTN", 460, 150);
-        lugar(g, "Domo del Centenario", 600, 110);
-        lugar(g, "Catedral", 210, 260);
-        lugar(g, "Casa de Gobierno", 460, 260);
-        lugar(g, "Parque 2 de Febrero", 600, 290);
-        lugar(g, "Terminal de Ómnibus", 90, 430);
-        lugar(g, "Hospital Perrando", 220, 480);
-        lugar(g, "Fogón de los Arrieros", 450, 460);
-        lugar(g, "UNNE", 610, 490);
-
-        calle(g, "Villa Río Negro", "Laguna Argüello");
-        calle(g, "Villa Río Negro", "Catedral");
-        calle(g, "Villa Río Negro", "Terminal de Ómnibus");
-        calle(g, "Laguna Argüello", "UTN");
-        calle(g, "Laguna Argüello", "Catedral");
-        calle(g, "UTN", "Domo del Centenario");
-        calle(g, "UTN", "Casa de Gobierno");
-        calle(g, "Domo del Centenario", "Parque 2 de Febrero");
-        calle(g, "Domo del Centenario", "Casa de Gobierno");
-        calle(g, "Catedral", "Plaza 25 de Mayo");
-        calle(g, "Catedral", "Hospital Perrando");
-        calle(g, "Casa de Gobierno", "Plaza 25 de Mayo");
-        calle(g, "Casa de Gobierno", "Parque 2 de Febrero");
-        calle(g, "Plaza 25 de Mayo", "Fogón de los Arrieros");
-        calle(g, "Plaza 25 de Mayo", "Hospital Perrando");
-        calle(g, "Parque 2 de Febrero", "UNNE");
-        calle(g, "Fogón de los Arrieros", "UNNE");
-        calle(g, "Fogón de los Arrieros", "Hospital Perrando");
-        calle(g, "Terminal de Ómnibus", "Hospital Perrando");
-        atajo(g, "Terminal de Ómnibus", "Plaza 25 de Mayo");
-        atajo(g, "Laguna Argüello", "Plaza 25 de Mayo");
-        atajo(g, "UNNE", "Casa de Gobierno");
-        return g;
-    }
-
-    /** Nivel 3 — Gran Resistencia (30 lugares), en una grilla de 6 columnas por 5 filas. */
-    public static Grafo<Barrio> mapaEnorme() {
-        Grafo<Barrio> g = new Grafo<>();
-        // Fila 1 (norte)
-        lugar(g, "Golf Club", 62, 95);
-        lugar(g, "Barrio Toba", 168, 95);
-        lugar(g, "Laguna Argüello", 281, 95);
-        lugar(g, "Villa Río Negro", 394, 95);
-        lugar(g, "Villa Don Enrique", 507, 95);
-        lugar(g, "Domo del Centenario", 620, 95);
-        // Fila 2
-        lugar(g, "Villa Prosperidad", 62, 205);
-        lugar(g, "Villa San Martín", 168, 205);
-        lugar(g, "UTN", 281, 205);
-        lugar(g, "Catedral", 394, 205);
-        lugar(g, "Casa de Gobierno", 507, 205);
-        lugar(g, "Parque 2 de Febrero", 620, 205);
-        // Fila 3 (centro)
-        lugar(g, "Villa Libertad", 62, 315);
-        lugar(g, "Barrio Güiraldes", 168, 315);
-        lugar(g, "Hospital Perrando", 281, 315);
-        lugar(g, "Plaza 25 de Mayo", 394, 315);
-        lugar(g, "Fogón de los Arrieros", 507, 315);
-        lugar(g, "Club For Ever", 620, 315);
-        // Fila 4
-        lugar(g, "Terminal de Ómnibus", 62, 425);
-        lugar(g, "Villa Alvear", 168, 425);
-        lugar(g, "Parque de la Democracia", 281, 425);
-        lugar(g, "Estadio Centenario", 394, 425);
-        lugar(g, "Museo de las Esculturas", 507, 425);
-        lugar(g, "UNNE", 620, 425);
-        // Fila 5 (sur)
-        lugar(g, "Aeropuerto", 62, 535);
-        lugar(g, "Santa Inés", 168, 535);
-        lugar(g, "Villa Luzuriaga", 281, 535);
-        lugar(g, "Provincias Unidas", 394, 535);
-        lugar(g, "Barrio Emerenciano", 507, 535);
-        lugar(g, "Puerto Vilelas", 620, 535);
-
-        // Calles este-oeste
-        calle(g, "Golf Club", "Barrio Toba");
-        calle(g, "Barrio Toba", "Laguna Argüello");
-        calle(g, "Laguna Argüello", "Villa Río Negro");
-        calle(g, "Villa Río Negro", "Villa Don Enrique");
-        calle(g, "Villa Don Enrique", "Domo del Centenario");
-        calle(g, "Villa Prosperidad", "Villa San Martín");
-        calle(g, "Villa San Martín", "UTN");
+        // --- Calles de la fase 1 (las dos puntas están en el Microcentro)
         calle(g, "UTN", "Catedral");
         calle(g, "Catedral", "Casa de Gobierno");
-        calle(g, "Casa de Gobierno", "Parque 2 de Febrero");
-        calle(g, "Villa Libertad", "Barrio Güiraldes");
-        calle(g, "Barrio Güiraldes", "Hospital Perrando");
         calle(g, "Hospital Perrando", "Plaza 25 de Mayo");
         calle(g, "Plaza 25 de Mayo", "Fogón de los Arrieros");
-        calle(g, "Fogón de los Arrieros", "Club For Ever");
-        calle(g, "Terminal de Ómnibus", "Villa Alvear");
+        calle(g, "UTN", "Hospital Perrando");
+        calle(g, "Catedral", "Plaza 25 de Mayo");
+        calle(g, "Casa de Gobierno", "Fogón de los Arrieros");
+        calle(g, "Catedral", "Hospital Perrando");
+        calle(g, "Catedral", "Fogón de los Arrieros");
+
+        // --- Calles que aparecen en la fase 2
+        calle(g, "Laguna Argüello", "Villa Río Negro");
+        calle(g, "Villa Río Negro", "Domo del Centenario");
+        calle(g, "Terminal de Ómnibus", "Parque 2 de Febrero");
+        calle(g, "Parque 2 de Febrero", "UNNE");
+        calle(g, "Laguna Argüello", "UTN");
+        calle(g, "Villa Río Negro", "Catedral");
+        calle(g, "Domo del Centenario", "Casa de Gobierno");
+        calle(g, "Hospital Perrando", "Terminal de Ómnibus");
+        calle(g, "Plaza 25 de Mayo", "Parque 2 de Febrero");
+        calle(g, "Fogón de los Arrieros", "UNNE");
+        // Avenidas de mano única: una sola calle, pero gastan 1,5 veces más (trampa para la ruta con menos calles)
+        atajo(g, "Terminal de Ómnibus", "Plaza 25 de Mayo");
+        atajo(g, "Domo del Centenario", "Catedral");
+
+        // --- Calles que aparecen en la fase 3: este-oeste
+        calle(g, "Golf Club", "Barrio Toba");
+        calle(g, "Barrio Toba", "Laguna Argüello");
+        calle(g, "Domo del Centenario", "Villa Don Enrique");
+        calle(g, "Villa Prosperidad", "Villa San Martín");
+        calle(g, "Villa San Martín", "UTN");
+        calle(g, "Casa de Gobierno", "Club For Ever");
+        calle(g, "Villa Libertad", "Barrio Güiraldes");
+        calle(g, "Barrio Güiraldes", "Hospital Perrando");
+        calle(g, "Fogón de los Arrieros", "Museo de las Esculturas");
         calle(g, "Villa Alvear", "Parque de la Democracia");
-        calle(g, "Parque de la Democracia", "Estadio Centenario");
-        calle(g, "Estadio Centenario", "Museo de las Esculturas");
-        calle(g, "Museo de las Esculturas", "UNNE");
+        calle(g, "Parque de la Democracia", "Terminal de Ómnibus");
+        calle(g, "UNNE", "Estadio Centenario");
         calle(g, "Aeropuerto", "Santa Inés");
         calle(g, "Santa Inés", "Villa Luzuriaga");
         calle(g, "Villa Luzuriaga", "Provincias Unidas");
         calle(g, "Provincias Unidas", "Barrio Emerenciano");
         calle(g, "Barrio Emerenciano", "Puerto Vilelas");
-        // Calles norte-sur
+        // norte-sur
         calle(g, "Golf Club", "Villa Prosperidad");
         calle(g, "Villa Prosperidad", "Villa Libertad");
-        calle(g, "Villa Libertad", "Terminal de Ómnibus");
-        calle(g, "Terminal de Ómnibus", "Aeropuerto");
+        calle(g, "Villa Libertad", "Villa Alvear");
+        calle(g, "Villa Alvear", "Aeropuerto");
         calle(g, "Barrio Toba", "Villa San Martín");
         calle(g, "Villa San Martín", "Barrio Güiraldes");
-        calle(g, "Barrio Güiraldes", "Villa Alvear");
-        calle(g, "Villa Alvear", "Santa Inés");
-        calle(g, "Laguna Argüello", "UTN");
-        calle(g, "UTN", "Hospital Perrando");
-        calle(g, "Hospital Perrando", "Parque de la Democracia");
-        calle(g, "Parque de la Democracia", "Villa Luzuriaga");
-        calle(g, "Villa Río Negro", "Catedral");
-        calle(g, "Catedral", "Plaza 25 de Mayo");
-        calle(g, "Plaza 25 de Mayo", "Estadio Centenario");
-        calle(g, "Estadio Centenario", "Provincias Unidas");
-        calle(g, "Villa Don Enrique", "Casa de Gobierno");
-        calle(g, "Casa de Gobierno", "Plaza 25 de Mayo");
-        calle(g, "Fogón de los Arrieros", "Museo de las Esculturas");
-        calle(g, "Museo de las Esculturas", "Barrio Emerenciano");
-        calle(g, "Domo del Centenario", "Parque 2 de Febrero");
-        calle(g, "Parque 2 de Febrero", "Club For Ever");
-        calle(g, "Club For Ever", "UNNE");
-        calle(g, "UNNE", "Puerto Vilelas");
-        // Avenidas rápidas de mano única hacia la plaza: pocas calles pero caras (trampas para la ruta BFS)
-        atajo(g, "Aeropuerto", "Plaza 25 de Mayo");
-        atajo(g, "Puerto Vilelas", "Plaza 25 de Mayo");
-        atajo(g, "Golf Club", "Plaza 25 de Mayo");
-        atajo(g, "Domo del Centenario", "Plaza 25 de Mayo");
+        calle(g, "Barrio Güiraldes", "Parque de la Democracia");
+        calle(g, "Parque de la Democracia", "Santa Inés");
+        calle(g, "Terminal de Ómnibus", "Villa Luzuriaga");
+        calle(g, "Parque 2 de Febrero", "Provincias Unidas");
+        calle(g, "UNNE", "Barrio Emerenciano");
+        calle(g, "Villa Don Enrique", "Club For Ever");
+        calle(g, "Club For Ever", "Museo de las Esculturas");
+        calle(g, "Museo de las Esculturas", "Estadio Centenario");
+        calle(g, "Estadio Centenario", "Puerto Vilelas");
+        // avenidas de mano única en las esquinas de la ciudad
+        atajo(g, "Golf Club", "Villa San Martín");
+        atajo(g, "Villa Don Enrique", "Casa de Gobierno");
+        atajo(g, "Aeropuerto", "Parque de la Democracia");
+        atajo(g, "Puerto Vilelas", "UNNE");
         return g;
     }
 
-    private static void lugar(Grafo<Barrio> g, String nombre, int x, int y) {
-        g.agregarVertice(new Barrio(nombre, x, y));
+    /** Los lugares del mapa que se ven en una fase: los de esa fase y los de las anteriores. */
+    public static ListaEnlazada<Barrio> lugaresHastaFase(Grafo<Barrio> mapa, int fase) {
+        ListaEnlazada<Barrio> res = new ListaEnlazada<>();
+        Iterador<Barrio> it = mapa.vertices().iterador();
+        while (it.hayMas()) {
+            Barrio b = it.siguiente();
+            if (b.getFase() <= fase) {
+                res.agregar(b);
+            }
+        }
+        return res;
+    }
+
+    private static void lugar(Grafo<Barrio> g, String nombre, int x, int y, int fase) {
+        g.agregarVertice(new Barrio(nombre, x, y, fase));
     }
 
     /**
@@ -257,32 +214,44 @@ public final class DatosIniciales {
     }
 
     /**
-     * Campaña de 15 etapas (4 niveles). Se inserta POR NIVELES en el árbol binario:
-     * hijo izquierdo = etapa más fácil (después de fallar), hijo derecho = más difícil (después de acertar).
+     * Campaña: un ÁRBOL BINARIO de decisiones. Cada nodo es una ronda; hijo derecho = lo que viene si acertás
+     * (el mapa crece a la fase siguiente), hijo izquierdo = lo que viene si fallás (ronda de rescate en la misma
+     * fase, con una vida menos). Cada partida es un camino desde la raíz hasta una hoja.
+     *
+     * Se arma con una RECURSIÓN que va anotando el pre-orden (null = hijo vacío) y después
+     * ArbolBinario.desdePreOrden reconstruye el árbol. Casos base: ganaste las 3 fases o perdiste las 3 vidas.
+     * Resultado: 19 rondas posibles (todas las combinaciones de hasta 2 aciertos y hasta 2 errores).
      */
     public static ArbolBinario<Etapa> campania() {
-        ArbolBinario<Etapa> a = new ArbolBinario<>();
-        a.insertar(new Etapa("Primer viaje", 60, 1, 0));
-        a.insertar(new Etapa("Paseo tranquilo", 75, 1, 0));
-        a.insertar(new Etapa("Hora pico", 45, 2, 15));
-        a.insertar(new Etapa("Vuelta a casa", 80, 1, 0));
-        a.insertar(new Etapa("Segunda chance", 60, 1, 10));
-        a.insertar(new Etapa("Niebla ligera", 45, 2, 25));
-        a.insertar(new Etapa("Tormenta mágica", 35, 3, 35));
-        a.insertar(new Etapa("Domingo", 90, 1, 0));
-        a.insertar(new Etapa("Recuperación", 70, 1, 10));
-        a.insertar(new Etapa("Repaso", 60, 2, 10));
-        a.insertar(new Etapa("Revancha", 50, 2, 20));
-        a.insertar(new Etapa("Atajo dudoso", 50, 2, 25));
-        a.insertar(new Etapa("Niebla espesa", 40, 3, 40));
-        a.insertar(new Etapa("Luna llena", 35, 3, 45));
-        a.insertar(new Etapa("Gran final", 30, 4, 50));
-        return a;
+        ListaEnlazada<Etapa> preOrden = new ListaEnlazada<>();
+        agregarCampania(preOrden, 0, 0);
+        return ArbolBinario.desdePreOrden(preOrden);
+    }
+
+    private static void agregarCampania(ListaEnlazada<Etapa> preOrden, int aciertos, int errores) {
+        if (aciertos == FASES || errores == Partida.VIDAS_INICIALES) {
+            preOrden.agregar(null); // caso base: la partida terminó (ganó o perdió), no hay más rondas
+            return;
+        }
+        preOrden.agregar(etapa(aciertos + 1, errores));
+        agregarCampania(preOrden, aciertos, errores + 1); // izquierdo: falló
+        agregarCampania(preOrden, aciertos + 1, errores); // derecho: acertó
+    }
+
+    /** La ronda de una fase después de 'errores' fallos. */
+    private static Etapa etapa(int fase, int errores) {
+        String nombre = nombreFase(fase);
+        if (errores == 1) {
+            nombre += ": revancha";
+        } else if (errores >= 2) {
+            nombre += ": última vida";
+        }
+        return new Etapa(nombre, fase, segundosFase(fase), fase, nieblaFase(fase));
     }
 
     /** Etapa estándar que reemplaza una línea dañada del archivo de campaña. */
     public static Etapa etapaDeReemplazo() {
-        return new Etapa("Etapa reparada", 60, 1, 0);
+        return new Etapa("Etapa reparada", 1, segundosFase(1), 1, 0);
     }
 
     /** Corpus de nombres de ciudades para entrenar el modelo de Markov. */

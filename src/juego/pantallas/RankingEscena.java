@@ -37,7 +37,7 @@ public class RankingEscena extends EscenaJuego {
         g.setColor(Paleta.TEXTO_SUAVE);
         g.drawString("#", 250, 155);
         g.drawString("Nombre", 300, 155);
-        Pincel.textoDerecha(g, "Nivel", 545, 155);
+        Pincel.textoDerecha(g, "Fase", 545, 155);
         Pincel.textoDerecha(g, "Aciertos", 640, 155);
         Pincel.textoDerecha(g, "Puntos", 750, 155);
         if (mejores.estaVacia()) {
@@ -59,7 +59,7 @@ public class RankingEscena extends EscenaJuego {
             g.setFont(Paleta.fuente(18, esDestacado || posicion <= 3));
             g.drawString(String.valueOf(posicion), 250, y);
             g.drawString(p.getNombre(), 300, y);
-            Pincel.textoDerecha(g, String.valueOf(p.getNivel()), 545, y);
+            Pincel.textoDerecha(g, String.valueOf(p.getFase()), 545, y);
             Pincel.textoDerecha(g, String.valueOf(p.getAciertos()), 640, y);
             Pincel.textoDerecha(g, String.valueOf(p.getPuntos()), 750, y);
             y += 39;

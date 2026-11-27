@@ -30,10 +30,19 @@ public final class Paleta {
     }
 
     public static Color colorRuta(int indice) {
-        switch (indice) {
+        switch (indice % 12) {
             case 0: return RUTA_1;
             case 1: return RUTA_2;
-            default: return RUTA_3;
+            case 2: return RUTA_3;
+            case 3: return new Color(0xFF, 0xE1, 0x4D);
+            case 4: return new Color(0x5C, 0x8B, 0xFF);
+            case 5: return new Color(0xFF, 0x5C, 0x9E);
+            case 6: return new Color(0xB3, 0x8C, 0xFF);
+            case 7: return new Color(0x3D, 0xFF, 0xD0);
+            case 8: return new Color(0xFF, 0xB3, 0x8A);
+            case 9: return new Color(0x8A, 0xE0, 0xFF);
+            case 10: return new Color(0xFF, 0x4D, 0x4D);
+            default: return new Color(0xD9, 0xFF, 0x5C);
         }
     }
 

@@ -1,0 +1,141 @@
+// Mapa de Gran Resistencia (grafo dirigido y ponderado). Una línea por lugar o por calle.
+// V;nombre;x;y;fase        -> lugar, posición y fase en que aparece (1 Microcentro, 2 Resistencia, 3 Gran Resistencia)
+// A;origen;destino;litros  -> calle de mano única y la nafta que consume
+V;Plaza 25 de Mayo;394;315;1
+V;UTN;281;205;1
+V;Catedral;394;205;1
+V;Casa de Gobierno;507;205;1
+V;Hospital Perrando;281;315;1
+V;Fogón de los Arrieros;507;315;1
+V;Laguna Argüello;281;95;2
+V;Villa Río Negro;394;95;2
+V;Domo del Centenario;507;95;2
+V;Terminal de Ómnibus;281;425;2
+V;Parque 2 de Febrero;394;425;2
+V;UNNE;507;425;2
+V;Golf Club;62;95;3
+V;Barrio Toba;168;95;3
+V;Villa Don Enrique;620;95;3
+V;Villa Prosperidad;62;205;3
+V;Villa San Martín;168;205;3
+V;Club For Ever;620;205;3
+V;Villa Libertad;62;315;3
+V;Barrio Güiraldes;168;315;3
+V;Museo de las Esculturas;620;315;3
+V;Villa Alvear;62;425;3
+V;Parque de la Democracia;168;425;3
+V;Estadio Centenario;620;425;3
+V;Aeropuerto;62;535;3
+V;Santa Inés;168;535;3
+V;Villa Luzuriaga;281;535;3
+V;Provincias Unidas;394;535;3
+V;Barrio Emerenciano;507;535;3
+V;Puerto Vilelas;620;535;3
+A;Plaza 25 de Mayo;Hospital Perrando;4
+A;Plaza 25 de Mayo;Fogón de los Arrieros;3
+A;Plaza 25 de Mayo;Catedral;2
+A;Plaza 25 de Mayo;Parque 2 de Febrero;5
+A;UTN;Catedral;6
+A;UTN;Hospital Perrando;2
+A;UTN;Laguna Argüello;3
+A;UTN;Villa San Martín;6
+A;Catedral;UTN;6
+A;Catedral;Casa de Gobierno;4
+A;Catedral;Plaza 25 de Mayo;2
+A;Catedral;Hospital Perrando;5
+A;Catedral;Fogón de los Arrieros;5
+A;Catedral;Villa Río Negro;5
+A;Casa de Gobierno;Catedral;4
+A;Casa de Gobierno;Fogón de los Arrieros;2
+A;Casa de Gobierno;Domo del Centenario;4
+A;Casa de Gobierno;Club For Ever;6
+A;Hospital Perrando;Plaza 25 de Mayo;4
+A;Hospital Perrando;UTN;2
+A;Hospital Perrando;Catedral;5
+A;Hospital Perrando;Terminal de Ómnibus;5
+A;Hospital Perrando;Barrio Güiraldes;2
+A;Fogón de los Arrieros;Plaza 25 de Mayo;3
+A;Fogón de los Arrieros;Casa de Gobierno;2
+A;Fogón de los Arrieros;Catedral;5
+A;Fogón de los Arrieros;UNNE;3
+A;Fogón de los Arrieros;Museo de las Esculturas;2
+A;Laguna Argüello;Villa Río Negro;4
+A;Laguna Argüello;UTN;3
+A;Laguna Argüello;Barrio Toba;2
+A;Villa Río Negro;Laguna Argüello;4
+A;Villa Río Negro;Domo del Centenario;6
+A;Villa Río Negro;Catedral;5
+A;Domo del Centenario;Villa Río Negro;6
+A;Domo del Centenario;Casa de Gobierno;4
+A;Domo del Centenario;Catedral;9
+A;Domo del Centenario;Villa Don Enrique;5
+A;Terminal de Ómnibus;Parque 2 de Febrero;6
+A;Terminal de Ómnibus;Hospital Perrando;5
+A;Terminal de Ómnibus;Plaza 25 de Mayo;6
+A;Terminal de Ómnibus;Parque de la Democracia;4
+A;Terminal de Ómnibus;Villa Luzuriaga;2
+A;Parque 2 de Febrero;Terminal de Ómnibus;6
+A;Parque 2 de Febrero;UNNE;4
+A;Parque 2 de Febrero;Plaza 25 de Mayo;5
+A;Parque 2 de Febrero;Provincias Unidas;2
+A;UNNE;Parque 2 de Febrero;4
+A;UNNE;Fogón de los Arrieros;3
+A;UNNE;Estadio Centenario;6
+A;UNNE;Barrio Emerenciano;5
+A;Golf Club;Barrio Toba;5
+A;Golf Club;Villa Prosperidad;3
+A;Golf Club;Villa San Martín;6
+A;Barrio Toba;Golf Club;5
+A;Barrio Toba;Laguna Argüello;2
+A;Barrio Toba;Villa San Martín;4
+A;Villa Don Enrique;Domo del Centenario;5
+A;Villa Don Enrique;Club For Ever;5
+A;Villa Don Enrique;Casa de Gobierno;11
+A;Villa Prosperidad;Villa San Martín;5
+A;Villa Prosperidad;Golf Club;3
+A;Villa Prosperidad;Villa Libertad;4
+A;Villa San Martín;Villa Prosperidad;5
+A;Villa San Martín;UTN;6
+A;Villa San Martín;Barrio Toba;4
+A;Villa San Martín;Barrio Güiraldes;3
+A;Club For Ever;Casa de Gobierno;6
+A;Club For Ever;Villa Don Enrique;5
+A;Club For Ever;Museo de las Esculturas;5
+A;Villa Libertad;Barrio Güiraldes;3
+A;Villa Libertad;Villa Prosperidad;4
+A;Villa Libertad;Villa Alvear;2
+A;Barrio Güiraldes;Villa Libertad;3
+A;Barrio Güiraldes;Hospital Perrando;2
+A;Barrio Güiraldes;Villa San Martín;3
+A;Barrio Güiraldes;Parque de la Democracia;3
+A;Museo de las Esculturas;Fogón de los Arrieros;2
+A;Museo de las Esculturas;Club For Ever;5
+A;Museo de las Esculturas;Estadio Centenario;5
+A;Villa Alvear;Parque de la Democracia;2
+A;Villa Alvear;Villa Libertad;2
+A;Villa Alvear;Aeropuerto;3
+A;Parque de la Democracia;Villa Alvear;2
+A;Parque de la Democracia;Terminal de Ómnibus;4
+A;Parque de la Democracia;Barrio Güiraldes;3
+A;Parque de la Democracia;Santa Inés;2
+A;Estadio Centenario;UNNE;6
+A;Estadio Centenario;Museo de las Esculturas;5
+A;Estadio Centenario;Puerto Vilelas;2
+A;Aeropuerto;Santa Inés;4
+A;Aeropuerto;Villa Alvear;3
+A;Aeropuerto;Parque de la Democracia;9
+A;Santa Inés;Aeropuerto;4
+A;Santa Inés;Villa Luzuriaga;3
+A;Santa Inés;Parque de la Democracia;2
+A;Villa Luzuriaga;Santa Inés;3
+A;Villa Luzuriaga;Provincias Unidas;4
+A;Villa Luzuriaga;Terminal de Ómnibus;2
+A;Provincias Unidas;Villa Luzuriaga;4
+A;Provincias Unidas;Barrio Emerenciano;4
+A;Provincias Unidas;Parque 2 de Febrero;2
+A;Barrio Emerenciano;Provincias Unidas;4
+A;Barrio Emerenciano;Puerto Vilelas;2
+A;Barrio Emerenciano;UNNE;5
+A;Puerto Vilelas;Barrio Emerenciano;2
+A;Puerto Vilelas;Estadio Centenario;2
+A;Puerto Vilelas;UNNE;9

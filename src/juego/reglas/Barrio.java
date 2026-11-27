@@ -3,8 +3,9 @@ package juego.reglas;
 import tokens.Normalizador;
 
 /**
- * Vértice del mapa: un barrio de la ciudad con su posición en pantalla.
- * Dos barrios son iguales si su nombre normalizado coincide ("Estación Lunar" == "estacion lunar").
+ * Vértice del mapa: un lugar de la ciudad con su posición en el mapa y la FASE en la que aparece
+ * (1 = Microcentro, 2 = Resistencia, 3 = Gran Resistencia). El mapa crece cuando el jugador acierta.
+ * Dos barrios son iguales si su nombre normalizado coincide ("Plaza 25 de Mayo" == "plaza 25 de mayo").
  */
 public class Barrio {
 
@@ -14,10 +15,18 @@ public class Barrio {
 
     private final String nombre;
     private final String clave;
+    public static final int FASE_MAXIMA = 3;
+
+    private final int fase;
     private int x;
     private int y;
 
+    /** Lugar que está desde el principio (fase 1). */
     public Barrio(String nombre, int x, int y) {
+        this(nombre, x, y, 1);
+    }
+
+    public Barrio(String nombre, int x, int y, int fase) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException("El barrio necesita un nombre");
         }
@@ -30,6 +39,10 @@ public class Barrio {
         }
         this.nombre = limpio;
         this.clave = Normalizador.normalizar(limpio);
+        if (fase < 1 || fase > FASE_MAXIMA) {
+            throw new IllegalArgumentException("Fase fuera de rango (1-" + FASE_MAXIMA + "): " + fase);
+        }
+        this.fase = fase;
         setX(x);
         setY(y);
     }
@@ -46,6 +59,11 @@ public class Barrio {
     /** Nombre normalizado: minúsculas, sin tildes. Es lo que se guarda en el trie. */
     public String getClave() {
         return clave;
+    }
+
+    /** En qué fase del juego aparece este lugar en el mapa. */
+    public int getFase() {
+        return fase;
     }
 
     public int getX() {

@@ -2,9 +2,11 @@ package pruebas;
 
 import arboles.ArbolBinario;
 import arboles.ArbolBinarioBusqueda;
+import arboles.NodoBinario;
 import estructuras.ColaEnlazada;
 import estructuras.ColaPrioridad;
 import estructuras.EstructuraVaciaException;
+import estructuras.Iterador;
 import estructuras.ListaEnlazada;
 import estructuras.PilaEnlazada;
 import grafos.Grafo;
@@ -14,7 +16,7 @@ import juego.reglas.DestinoInvalidoException;
 import juego.reglas.Etapa;
 import juego.reglas.InterpreteDestino;
 import juego.reglas.JuegoException;
-import juego.reglas.Nivel;
+import juego.reglas.Expansion;
 import juego.reglas.Partida;
 import juego.reglas.Puntaje;
 import juego.reglas.Ranking;
@@ -38,7 +40,7 @@ import java.util.Random;
  *
  * Cubre los casos pedidos: árbol vacío, árbol de un nodo, grafo sin aristas, camino inexistente,
  * Markov sin sucesores y trie sin coincidencias; más ABB con eliminación, recorridos, Pila, Cola,
- * Dijkstra, persistencia con archivos ausentes y dañados, y una ronda completa del juego.
+ * Dijkstra, persistencia con archivos ausentes y dañados, una ronda completa del juego y el mapa que crece por fases.
  */
 public class PruebaEstructuras {
 
@@ -46,7 +48,7 @@ public class PruebaEstructuras {
     private static int fallidas;
 
     public static void main(String[] args) {
-        System.out.println("=== Prueba de estructuras: Ruta en Mapa Mágico ===");
+        System.out.println("=== Prueba de estructuras: El Peor GPS del Mundo ===");
         probarLista();
         probarPilaYCola();
         probarArbolBinario();
@@ -55,7 +57,7 @@ public class PruebaEstructuras {
         probarGrafo();
         probarMarkov();
         probarReglas();
-        probarNiveles();
+        probarFases();
         probarPersistencia();
         System.out.println();
         System.out.println("Resultado: " + pasadas + " pasaron, " + fallidas + " fallaron ("
@@ -310,7 +312,7 @@ public class PruebaEstructuras {
                 ranking.tamanio() == 3 && ranking.mejores().primero().getNombre().equals("Beto")
                         && ranking.posicionDe(new Puntaje("Caro", 100, 1)) == -1);
 
-        Grafo<Barrio> mapa = DatosIniciales.mapa(2);
+        Grafo<Barrio> mapa = DatosIniciales.mapa();
         InterpreteDestino interprete = new InterpreteDestino(mapa);
         try {
             comprobar("el intérprete entiende 'llevame a la plaza 25 de mayo'",
@@ -334,36 +336,51 @@ public class PruebaEstructuras {
             ModeloMarkov modelo = new ModeloMarkov(3);
             modelo.entrenar(DatosIniciales.corpus());
             Partida p = new Partida(mapa, DatosIniciales.campania(), modelo, new Random(7));
-            Barrio destino = p.interpretarDestino("llevame a la unne");
+            comprobar("la partida arranca en la fase 1 viendo solo el Microcentro (6 lugares) desde la Plaza",
+                    p.getFase() == 1 && p.getMapa().cantidadVertices() == 6 && p.getPosicion().getNombre().equals("Plaza 25 de Mayo"));
+            boolean noVisible = false;
+            try {
+                p.interpretarDestino("llevame a la unne");
+            } catch (DestinoInvalidoException e) {
+                noVisible = true;
+            }
+            comprobar("un lugar de la fase 2 todavía no se puede elegir en la fase 1", noVisible);
+            Barrio destino = p.interpretarDestino("llevame al fogon de los arrieros");
             p.prepararRonda(destino);
             ListaEnlazada<Ruta> opciones = p.getOpciones();
             boolean distintas = !opciones.obtener(0).equals(opciones.obtener(1))
                     && !opciones.obtener(1).equals(opciones.obtener(2))
                     && !opciones.obtener(0).equals(opciones.obtener(2));
-            comprobar("una ronda ofrece 3 rutas distintas y la nafta es la de Dijkstra",
+            comprobar("la fase 1 ofrece 3 rutas distintas y la nafta es la de Dijkstra",
                     opciones.tamanio() == 3 && distintas && p.getNafta() == p.getRutaOptima().getLitros());
             int correcta = opciones.indiceDe(p.getRutaOptima());
             ResultadoRonda res = p.elegirRuta(correcta, 10);
             comprobar("elegir la más corta es acierto y suma puntos", res.isAcierto() && p.getPuntos() > 0);
             p.avanzarEtapa();
-            comprobar("acertar mueve el auto al destino y avanza al hijo derecho del árbol",
-                    p.getPosicion().equals(destino) && p.getEtapa().getNombre().equals("Hora pico"));
-            p.prepararRonda(p.interpretarDestino("a la catedral"));
-            int incorrecta = correcta == 0 ? 1 : 0;
-            if (p.getOpciones().obtener(incorrecta).equals(p.getRutaOptima())) {
-                incorrecta = 2;
-            }
+            Expansion crecio = p.getUltimaExpansion();
+            comprobar("acertar mueve el auto, va al hijo derecho y el mapa crece a la fase 2 (12 lugares, 6 rutas)",
+                    p.getPosicion().equals(destino) && p.getFase() == 2 && p.getEtapa().getNombre().equals("Resistencia")
+                            && p.getMapa().cantidadVertices() == 12 && p.getCantidadRutas() == 6
+                            && crecio != null && crecio.getCantidadNuevos() == 6);
+            p.prepararRonda(p.interpretarDestino("a la unne"));
+            comprobar("la fase 2 ofrece 6 rutas, todas distintas", p.getOpciones().tamanio() == 6 && todasDistintas(p.getOpciones()));
+            int incorrecta = p.getOpciones().indiceDe(p.getRutaOptima()) == 0 ? 1 : 0;
             ResultadoRonda mal = p.elegirRuta(incorrecta, 10);
             comprobar("elegir una ruta más larga deja sin nafta y quita una vida",
                     !mal.isAcierto() && p.getVidas() == Partida.VIDAS_INICIALES - 1);
+            p.avanzarEtapa();
+            comprobar("fallar va al hijo izquierdo: revancha en la MISMA fase y el mapa no crece",
+                    p.getFase() == 2 && p.getUltimaExpansion() == null && p.getEtapa().getNombre().equals("Resistencia: revancha"));
             boolean yaEsta = false;
             try {
-                p.avanzarEtapa();
                 p.prepararRonda(p.getPosicion());
             } catch (DestinoInvalidoException e) {
                 yaEsta = true;
             }
-            comprobar("no se puede elegir como destino el barrio donde ya estás", yaEsta);
+            comprobar("no se puede elegir como destino el lugar donde ya estás", yaEsta);
+            p.prepararRonda(p.interpretarDestino("a la laguna arguello"));
+            ResultadoRonda tarde = p.elegirRuta(-1, 0);
+            comprobar("si se acaba el tiempo también se pierde una vida", tarde.isTiempoAgotado() && p.getVidas() == 1);
         } catch (JuegoException e) {
             comprobar("ronda completa del juego (" + e.getMessage() + ")", false);
         }
@@ -390,45 +407,120 @@ public class PruebaEstructuras {
         }
     }
 
-    // ------------------------------------------------------------------ niveles
+    // ------------------------------------------------------------------ fases
 
-    private static void probarNiveles() {
-        seccion("Niveles (ciudades de Resistencia)");
-        comprobar("hay 3 niveles con 6, 12 y 30 lugares",
-                DatosIniciales.mapa(1).cantidadVertices() == 6 && DatosIniciales.mapa(2).cantidadVertices() == 12
-                        && DatosIniciales.mapa(3).cantidadVertices() == 30);
+    private static void probarFases() {
+        seccion("Fases (el mapa de Resistencia crece)");
+        Grafo<Barrio> mapa = DatosIniciales.mapa();
+        comprobar("un solo mapa de 30 lugares: 6 en la fase 1, 12 hasta la fase 2, 30 hasta la fase 3",
+                mapa.cantidadVertices() == 30 && DatosIniciales.lugaresHastaFase(mapa, 1).tamanio() == 6
+                        && DatosIniciales.lugaresHastaFase(mapa, 2).tamanio() == 12
+                        && DatosIniciales.lugaresHastaFase(mapa, 3).tamanio() == 30);
+        Grafo<Barrio> micro = mapa.subgrafo(DatosIniciales.lugaresHastaFase(mapa, 1));
+        boolean soloInternas = true;
+        Iterador<grafos.Arista<Barrio>> ia = micro.aristas().iterador();
+        while (ia.hayMas()) {
+            grafos.Arista<Barrio> ar = ia.siguiente();
+            soloInternas = soloInternas && ar.getOrigen().getFase() == 1 && ar.getDestino().getFase() == 1;
+        }
+        comprobar("subgrafo inducido: solo calles entre lugares de la fase 1 y el mapa original no cambia",
+                soloInternas && micro.cantidadAristas() == 18 && mapa.cantidadVertices() == 30);
         boolean conexos = true;
         boolean conCiclos = true;
-        for (int n = 1; n <= DatosIniciales.CANTIDAD_NIVELES; n++) {
-            Grafo<Barrio> g = DatosIniciales.mapa(n);
+        for (int f = 1; f <= DatosIniciales.FASES; f++) {
+            Grafo<Barrio> g = mapa.subgrafo(DatosIniciales.lugaresHastaFase(mapa, f));
             ListaEnlazada<Barrio> lugares = g.vertices();
             for (int i = 0; i < lugares.tamanio(); i++) {
                 conexos = conexos && g.dfs(lugares.obtener(i)).tamanio() == lugares.tamanio();
             }
             conCiclos = conCiclos && g.tieneCiclo();
         }
-        comprobar("en los 3 mapas, desde cualquier lugar se llega a todos los demás (DFS)", conexos);
-        comprobar("los 3 mapas tienen circuitos (detección de ciclos)", conCiclos);
-        boolean lanzo = false;
-        try {
-            DatosIniciales.mapa(4);
-        } catch (IllegalArgumentException e) {
-            lanzo = true;
+        comprobar("en las 3 fases, desde cualquier lugar se llega a todos los demás (DFS)", conexos);
+        comprobar("las 3 fases tienen circuitos (detección de ciclos)", conCiclos);
+        comprobar("rutas por fase: 3, 6 y 12; segundos: 30, 20 y 10",
+                Etapa.cantidadRutas(1) == 3 && Etapa.cantidadRutas(2) == 6 && Etapa.cantidadRutas(3) == 12
+                        && DatosIniciales.segundosFase(1) == 30 && DatosIniciales.segundosFase(2) == 20
+                        && DatosIniciales.segundosFase(3) == 10);
+
+        ArbolBinario<Etapa> c = DatosIniciales.campania();
+        NodoBinario<Etapa> n = c.getRaiz();
+        String fasesDerecha = "";
+        while (n != null) {
+            fasesDerecha += n.getDato().getFase();
+            n = n.getDerecho();
         }
-        comprobar("pedir un nivel que no existe lanza excepción", lanzo);
+        NodoBinario<Etapa> izq = c.getRaiz();
+        int fallos = 0;
+        while (izq != null) {
+            fallos++;
+            izq = izq.getIzquierdo();
+        }
+        comprobar("campaña: 19 rondas, altura 5; acertando siempre se pasa por las fases 1, 2 y 3",
+                c.cantidadNodos() == 19 && c.altura() == 5 && fasesDerecha.equals("123"));
+        comprobar("fallando siempre, la partida dura 3 rondas (una por vida)", fallos == Partida.VIDAS_INICIALES);
+
+        Grafo<Barrio> resistencia = mapa.subgrafo(DatosIniciales.lugaresHastaFase(mapa, 2));
+        Grafo<Barrio> gran = mapa.subgrafo(DatosIniciales.lugaresHastaFase(mapa, 3));
+        Expansion e1 = Expansion.calcular(resistencia, micro.vertices(), 1, 2);
+        Expansion e2 = Expansion.calcular(gran, resistencia.vertices(), 2, 3);
+        boolean capasBien = true;
+        for (int k = 1; k < e2.cantidadCapas(); k++) {
+            Iterador<Barrio> it = e2.getCapa(k).iterador();
+            while (it.hayMas()) {
+                Barrio b = it.siguiente();
+                boolean tieneVecinoAnterior = false;
+                Iterador<grafos.Arista<Barrio>> iv = gran.aristasDe(b).iterador();
+                while (iv.hayMas()) {
+                    Barrio vecino = iv.siguiente().getDestino(); // primero se avanza: el || no debe saltear el siguiente()
+                    tieneVecinoAnterior = tieneVecinoAnterior || e2.capaDe(vecino) == k - 1;
+                }
+                capasBien = capasBien && tieneVecinoAnterior;
+            }
+        }
+        comprobar("expansión (BFS por capas): de la fase 1 a la 2 aparecen 6 lugares en 1 capa",
+                e1.getCantidadNuevos() == 6 && e1.cantidadCapas() == 1 && e1.capaDe(new Barrio("Catedral")) == -1);
+        comprobar("de la fase 2 a la 3 aparecen 18; cada lugar de una capa toca a uno de la capa anterior",
+                e2.getCantidadNuevos() == 18 && e2.cantidadCapas() >= 2 && capasBien);
+
         try {
             ModeloMarkov modelo = new ModeloMarkov(3);
             modelo.entrenar(DatosIniciales.corpus());
-            Partida p1 = new Partida(new Nivel(1, "Chica", "", DatosIniciales.mapa(1)), DatosIniciales.campania(), modelo, new Random(3));
-            Partida p3 = new Partida(new Nivel(3, "Chica x3", "", DatosIniciales.mapa(1)), DatosIniciales.campania(), modelo, new Random(3));
-            p1.prepararRonda(p1.interpretarDestino("a la catedral"));
-            p3.prepararRonda(p3.interpretarDestino("a la catedral"));
-            p1.elegirRuta(p1.getOpciones().indiceDe(p1.getRutaOptima()), 10);
-            p3.elegirRuta(p3.getOpciones().indiceDe(p3.getRutaOptima()), 10);
-            comprobar("en el nivel 3 los puntos se multiplican por 3", p3.getPuntos() == 3 * p1.getPuntos() && p1.getPuntos() > 0);
-        } catch (JuegoException e) {
-            comprobar("ronda en distintos niveles (" + e.getMessage() + ")", false);
+            Partida p = new Partida(mapa, c, modelo, new Random(11));
+            String cantidades = "";
+            while (!p.isTerminada()) {
+                ListaEnlazada<Barrio> destinos = p.destinosPosibles();
+                boolean preparada = false;
+                for (int i = destinos.tamanio() - 1; i >= 0 && !preparada; i--) {
+                    try {
+                        p.prepararRonda(destinos.obtener(i));
+                        preparada = true;
+                    } catch (JuegoException ex) {
+                        // ese destino no da suficientes rutas: se prueba otro
+                    }
+                }
+                cantidades += p.getOpciones().tamanio() + " ";
+                p.elegirRuta(p.getOpciones().indiceDe(p.getRutaOptima()), 5);
+                p.avanzarEtapa();
+            }
+            comprobar("acertando las 3 rondas se gana: rutas 3, 6 y 12, fase máxima 3, sin perder vidas",
+                    cantidades.equals("3 6 12 ") && p.isGanada() && p.getFaseMaxima() == 3
+                            && p.getVidas() == Partida.VIDAS_INICIALES);
+            comprobar("los puntos se multiplican por la fase: 1x + 2x + 3x de (100 + 5 x 5 s) = 750",
+                    p.getPuntos() == 750);
+        } catch (JuegoException ex) {
+            comprobar("partida ganada de punta a punta (" + ex.getMessage() + ")", false);
         }
+    }
+
+    private static boolean todasDistintas(ListaEnlazada<Ruta> rutas) {
+        for (int i = 0; i < rutas.tamanio(); i++) {
+            for (int j = i + 1; j < rutas.tamanio(); j++) {
+                if (rutas.obtener(i).equals(rutas.obtener(j))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ persistencia
@@ -438,21 +530,18 @@ public class PruebaEstructuras {
         File carpeta = new File("datos_prueba");
         borrarCarpeta(carpeta);
         Repositorio repo = new Repositorio(carpeta.getPath());
-        Grafo<Barrio> mapa = repo.cargarMapa(2);
-        comprobar("archivo de mapa ausente: arranca con datos iniciales y lo crea",
-                mapa.cantidadVertices() == 12 && new File(carpeta, "mapa_mediana.txt").exists());
-        repo.cargarMapa(1);
-        repo.cargarMapa(3);
-        comprobar("hay un archivo de mapa por nivel (chica, mediana, enorme)",
-                new File(carpeta, "mapa_chica.txt").exists() && new File(carpeta, "mapa_enorme.txt").exists());
-        Grafo<Barrio> releido = new Repositorio(carpeta.getPath()).cargarMapa(3);
-        comprobar("el mapa enorme se guarda y se vuelve a leer igual (30 lugares, mismas calles)",
-                releido.cantidadVertices() == 30 && releido.cantidadAristas() == DatosIniciales.mapa(3).cantidadAristas());
+        Grafo<Barrio> mapa = repo.cargarMapa();
+        comprobar("archivo de mapa ausente: arranca con los datos iniciales y crea mapa.txt",
+                mapa.cantidadVertices() == 30 && new File(carpeta, "mapa.txt").exists());
+        Grafo<Barrio> releido = new Repositorio(carpeta.getPath()).cargarMapa();
+        comprobar("el mapa se guarda y se vuelve a leer igual (30 lugares, mismas calles, misma fase)",
+                releido.cantidadVertices() == 30 && releido.cantidadAristas() == DatosIniciales.mapa().cantidadAristas()
+                        && releido.obtenerVertice(new Barrio("UNNE")).getFase() == 2);
         ArbolBinario<Etapa> campania = repo.cargarCampania();
         Repositorio repo2 = new Repositorio(carpeta.getPath());
         ArbolBinario<Etapa> releida = repo2.cargarCampania();
         comprobar("el árbol de campaña se guarda en pre-orden y se reconstruye igual",
-                releida.preOrden().equals(campania.preOrden()) && releida.cantidadNodos() == 15);
+                releida.preOrden().equals(campania.preOrden()) && releida.cantidadNodos() == 19);
 
         escribir(new File(carpeta, "ranking.txt"), "// comentario\nAna;300;3;2\nesto esta roto\nBeto;abc;2\nCaro;150;1\n");
         Repositorio repo3 = new Repositorio(carpeta.getPath());
@@ -465,20 +554,27 @@ public class PruebaEstructuras {
         comprobar("el ranking guardado se vuelve a leer con Dani primero",
                 new Repositorio(carpeta.getPath()).cargarRanking().mejores().primero().getNombre().equals("Dani"));
 
-        escribir(new File(carpeta, "campania.txt"), "Primer viaje;60;1;0\nRota;xx;1;0\n#\n#\n#\n");
+        escribir(new File(carpeta, "campania.txt"), "Microcentro;1;30;1;0\nRota;1;xx;1;0\n#\n#\n#\n");
         Repositorio repo4 = new Repositorio(carpeta.getPath());
         ArbolBinario<Etapa> reparada = repo4.cargarCampania();
         comprobar("línea dañada del árbol: se reemplaza por etapa estándar y mantiene la forma",
                 reparada.cantidadNodos() == 2 && reparada.getRaiz().getIzquierdo().getDato().getNombre().equals("Etapa reparada"));
-        escribir(new File(carpeta, "campania.txt"), "Primer viaje;60;1;0\n#\n");
+        escribir(new File(carpeta, "campania.txt"), "Microcentro;1;30;1;0\n#\n");
         ArbolBinario<Etapa> incompleta = new Repositorio(carpeta.getPath()).cargarCampania();
-        comprobar("árbol con forma incompleta: se usa la campaña inicial", incompleta.cantidadNodos() == 15);
+        comprobar("árbol con forma incompleta: se usa la campaña inicial", incompleta.cantidadNodos() == 19);
         Ranking viejo = new Repositorio(carpeta.getPath()).cargarRanking();
-        comprobar("una línea vieja del ranking (sin nivel) se lee como nivel 1; una nueva conserva su nivel",
+        comprobar("una línea vieja del ranking (sin fase) se lee como fase 1; una nueva conserva su fase",
                 viejo.posicionDe(new Puntaje("Caro", 150, 1, 1)) > 0 && viejo.posicionDe(new Puntaje("Ana", 300, 3, 2)) > 0);
-        escribir(new File(carpeta, "mapa_mediana.txt"), "V;Alfa;10;10\nA;Alfa;Nadie;3\n");
+        escribir(new File(carpeta, "mapa.txt"), "V;Alfa;10;10;1\nA;Alfa;Nadie;3\n");
         comprobar("mapa casi vacío o con lugares desconocidos: se usan datos iniciales",
-                new Repositorio(carpeta.getPath()).cargarMapa(2).cantidadVertices() == 12);
+                new Repositorio(carpeta.getPath()).cargarMapa().cantidadVertices() == 30);
+        escribir(new File(carpeta, "mapa.txt"), "V;Alfa;10;10\nV;Beta;90;10\nV;Gama;90;90\nV;Delta;10;90\n"
+                + "A;Alfa;Beta;2\nA;Beta;Gama;2\nA;Gama;Delta;2\nA;Delta;Alfa;2\nV;Lejos;50;50;3\nV;Mal;50;60;9\n");
+        Repositorio repo5 = new Repositorio(carpeta.getPath());
+        Grafo<Barrio> viejoMapa = repo5.cargarMapa();
+        comprobar("líneas V viejas sin fase se leen como fase 1; una fase inválida (9) es línea dañada",
+                viejoMapa.cantidadVertices() == 5 && viejoMapa.obtenerVertice(new Barrio("Alfa")).getFase() == 1
+                        && viejoMapa.obtenerVertice(new Barrio("Lejos")).getFase() == 3 && repo5.getAvisos().tamanio() == 1);
         borrarCarpeta(carpeta);
     }
 
@@ -493,9 +589,7 @@ public class PruebaEstructuras {
     /** Borra los archivos que crean las pruebas (sin listFiles, que devuelve un arreglo). */
     private static void borrarCarpeta(File carpeta) {
         ListaEnlazada<String> nombres = new ListaEnlazada<>();
-        nombres.agregar("mapa_chica.txt");
-        nombres.agregar("mapa_mediana.txt");
-        nombres.agregar("mapa_enorme.txt");
+        nombres.agregar("mapa.txt");
         nombres.agregar("campania.txt");
         nombres.agregar("ranking.txt");
         nombres.agregar("corpus_ciudades.txt");

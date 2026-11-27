@@ -1,8 +1,9 @@
-# Ruta en Mapa Mágico — Game Jam Java II
+# El Peor GPS del Mundo — Game Jam Java II
 
 Juego 2D en Java (solo librería estándar, Java 11+) construido sobre el **kit de la cátedra**
-([jmgoya/Game-Java](https://github.com/jmgoya/Game-Java)). El jugador elige una de **tres ciudades** (lugares reales de
-Resistencia, Chaco), **escribe** a qué lugar quiere ir, el GPS le ofrece **3 rutas** y carga **la nafta justa para la más corta**. Si elige mal, se queda sin nafta.
+([jmgoya/Game-Java](https://github.com/jmgoya/Game-Java)). El jugador maneja un Ford Falcon por Resistencia, Chaco,
+**escribe** a qué lugar quiere ir, el GPS le ofrece varias rutas y carga **la nafta justa para la más corta**. Si elige mal, se
+queda sin nafta y pierde una vida. Si acierta, **el mapa crece**: aparecen lugares nuevos y se duplican las rutas.
 
 ## Compilar, jugar y probar
 
@@ -10,7 +11,7 @@ Resistencia, Chaco), **escribe** a qué lugar quiere ir, el GPS le ofrece **3 ru
 |---|---|
 | `compilar.bat` (compila kit + juego en `out/`) | `sh compilar.sh` |
 | `ejecutar.bat` (o `ejecutar.bat paquete.Clase`, ej. `demo.Main`) | `sh ejecutar.sh` |
-| `probar.bat` (verificador del kit + 79 comprobaciones propias) | `sh probar.sh` |
+| `probar.bat` (verificador del kit + 90 comprobaciones propias) | `sh probar.sh` |
 
 Siempre ejecutar desde esta carpeta (el juego lee y escribe en `datos/`).
 Para regenerar los datos iniciales: `ejecutar.bat persistencia.CrearDatosIniciales`.
@@ -20,18 +21,25 @@ Para regenerar los datos iniciales: `ejecutar.bat persistencia.CrearDatosInicial
 
 ## Controles
 
-- **Menú:** 1 / 2 / 3 eligen el nivel · Enter jugar · R ranking · M laboratorio de Markov · Esc salir.
+- **Menú:** Enter jugar · R ranking · M laboratorio de Markov · Esc salir.
 - **Destino:** escribir (ej.: `llevame a la catedral`) · **→ (flecha derecha)** autocompleta · Enter confirma · click en un lugar.
-- **Rutas:** 1, 2, 3 o click · P pista (descarta una ruta, −30 puntos).
-- **Resultado:** Enter continúa · Esc vuelve al menú.
+- **Rutas:** la letra de la ruta (A, B, C… hasta L) o 1-9 · ↑ ↓ para resaltar y Enter para elegir · click · P pista (tacha un tercio de las rutas, −30 puntos).
+- **Resultado y expansión:** Enter continúa (o saltea la animación) · Esc vuelve al menú.
 
-## Niveles
+## Un solo mapa que crece
 
-| Nivel | Ciudad | Lugares | Archivo | Puntos |
-|---|---|---|---|---|
-| 1 | Microcentro (alrededor de la Plaza 25 de Mayo) | 6 | `datos/mapa_chica.txt` | x1 |
-| 2 | Resistencia (centro y alrededores) | 12 | `datos/mapa_mediana.txt` | x2 |
-| 3 | Gran Resistencia (de Puerto Vilelas al Aeropuerto) | 30 | `datos/mapa_enorme.txt` | x3 |
+Hay **un solo mapa** (`datos/mapa.txt`, 30 lugares). Cada lugar dice en qué **fase** aparece. La partida arranca viendo solo el
+Microcentro; cada acierto agranda la ciudad con una animación (la cámara se aleja y los lugares nuevos aparecen por capas de un BFS).
+
+| Fase | Se ve | Lugares | Rutas para elegir | Tiempo | Puntos |
+|---|---|---|---|---|---|
+| 1 | Microcentro (alrededor de la Plaza 25 de Mayo) | 6 | 3 | 30 s | x1 |
+| 2 | Resistencia (centro y alrededores) | 12 | 6 | 20 s | x2 |
+| 3 | Gran Resistencia (de Puerto Vilelas al Aeropuerto) — la última | 30 | 12 | 10 s | x3 |
+
+- **Acertar** → hijo derecho del árbol de campaña: el mapa pasa a la fase siguiente. Acertar en la fase 3 gana la partida.
+- **Fallar o quedarse sin tiempo** → hijo izquierdo: se pierde una vida y se juega una ronda de revancha **en la misma fase**.
+- **3 vidas.** La campaña tiene 19 rondas posibles; cada partida es un camino de la raíz a una hoja (3 a 5 rondas).
 
 Los nombres son lugares reales de Resistencia y alrededores; las posiciones son aproximadas (no están a escala).
 
@@ -55,7 +63,7 @@ auto simple. Se regeneran con `python herramientas/generar_sprites_falcon.py`.
 | `tokens` | propio | `Trie`, `Token`, `Normalizador` |
 | `grafos` | propio | `Grafo<T>` (dirigido, ponderado, lista de adyacencia), `Arista<T>` |
 | `markov` | propio | `ModeloMarkov` (orden k), `EntradaMarkov`, `ResultadoGeneracion` |
-| `juego.reglas` | propio | `Partida`, `Barrio`, `Etapa`, `Ruta`, `Puntaje`, `Ranking`, `InterpreteDestino`, `GeneradorRuta` + `GeneradorRutaBase` + 4 estrategias, excepciones |
+| `juego.reglas` | propio | `Partida`, `Barrio`, `Etapa`, `Expansion`, `Ruta`, `Puntaje`, `Ranking`, `InterpreteDestino`, `GeneradorRuta` + `GeneradorRutaBase` + 5 estrategias, excepciones |
 | `persistencia` | propio | `ArchivoTexto<D>` (abstracta) + 4 archivos, `Repositorio`, `CrearDatosIniciales` |
 | `juego.pantallas` | propio | `EscenaJuego` (adaptador al motor del kit), 5 escenas, `DatosJuego`, `Boton`, `Pincel`, `Paleta` |
 | `pruebas` | propio | `PruebaEstructuras` |

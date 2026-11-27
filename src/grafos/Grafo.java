@@ -170,6 +170,30 @@ public class Grafo<T> {
         return res;
     }
 
+    /**
+     * SUBGRAFO INDUCIDO: un grafo nuevo con solo los vértices elegidos (los que existan acá) y todas las aristas
+     * que unen dos de ellos. Los datos son las mismas instancias; el grafo original no cambia.
+     * Lo usa el juego para mostrar solo la parte de la ciudad que ya apareció. O(V·k + E·V) con k = elegidos.
+     */
+    public Grafo<T> subgrafo(ListaEnlazada<T> elegidos) {
+        Grafo<T> sub = new Grafo<>();
+        Iterador<Vertice<T>> iv = vertices.iterador();
+        while (iv.hayMas()) {
+            T dato = iv.siguiente().dato;
+            if (elegidos.contiene(dato)) {
+                sub.agregarVertice(dato);
+            }
+        }
+        Iterador<Arista<T>> ia = aristas().iterador();
+        while (ia.hayMas()) {
+            Arista<T> a = ia.siguiente();
+            if (sub.existeVertice(a.getOrigen()) && sub.existeVertice(a.getDestino())) {
+                sub.agregarArista(a.getOrigen(), a.getDestino(), a.getPeso());
+            }
+        }
+        return sub;
+    }
+
     // ------------------------------------------------------------------ recorridos
 
     /** BFS desde el origen con la Cola propia. Devuelve los vértices en orden de visita. O(V+E). */

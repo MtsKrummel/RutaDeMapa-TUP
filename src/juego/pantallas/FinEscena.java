@@ -17,7 +17,7 @@ import java.awt.event.KeyEvent;
 public class FinEscena extends EscenaJuego {
 
     private static final int ARBOL_Y = 250;
-    private static final int NIVEL_ALTO = 85;
+    private static final int NIVEL_ALTO = 75;
 
     private final DatosJuego datos;
     private final Partida partida;
@@ -43,7 +43,8 @@ public class FinEscena extends EscenaJuego {
         g.fillRect(0, 0, ancho(), alto());
         g.setColor(Paleta.DORADO);
         g.setFont(Paleta.fuente(36, true));
-        Pincel.textoCentrado(g, "Fin del viaje por " + partida.getNombreCiudad(), 500, 60);
+        Pincel.textoCentrado(g, partida.isGanada() ? "¡Ganaste!"
+                : "Fin del viaje en " + partida.getNombreFase(), 500, 60);
         g.setColor(Paleta.TEXTO);
         g.setFont(Paleta.fuente(18, false));
         Pincel.textoCentrado(g, motivo, 500, 95);
@@ -98,14 +99,15 @@ public class FinEscena extends EscenaJuego {
         g.fillOval(x - r, y - r, r * 2, r * 2);
         g.setColor(visitado ? Paleta.TEXTO : Paleta.TEXTO_SUAVE);
         g.setFont(Paleta.fuente(visitado ? 12 : 10, visitado));
-        Pincel.textoCentrado(g, nodo.getDato().getNombre(), x, y + r + 14);
+        // Solo se escribe el nombre de las rondas jugadas; las demás muestran su fase (F1, F2, F3)
+        Pincel.textoCentrado(g, visitado ? nodo.getDato().getNombre() : "F" + nodo.getDato().getFase(), x, y + r + 14);
         g.setStroke(new BasicStroke(1f));
     }
 
     private void guardar() {
         String n = nombre.trim().isEmpty() ? "Jugador" : nombre.trim();
         try {
-            Puntaje p = new Puntaje(n, partida.getPuntos(), partida.getAciertos(), partida.getNivel().getNumero());
+            Puntaje p = new Puntaje(n, partida.getPuntos(), partida.getAciertos(), partida.getFaseMaxima());
             datos.registrarPuntaje(p);
             irA(new RankingEscena(datos, p));
         } catch (IllegalArgumentException e) {

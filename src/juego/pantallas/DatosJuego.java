@@ -7,7 +7,6 @@ import juego.reglas.Barrio;
 import juego.reglas.DatosIniciales;
 import juego.reglas.Etapa;
 import juego.reglas.JuegoException;
-import juego.reglas.Nivel;
 import juego.reglas.Partida;
 import juego.reglas.Puntaje;
 import juego.reglas.Ranking;
@@ -25,9 +24,8 @@ public class DatosJuego {
     public static final int ORDEN_MARKOV_INICIAL = 3;
 
     private final Repositorio repositorio;
-    /** Los tres niveles (ciudades). Posición 0 = nivel 1. */
-    private final ListaEnlazada<Nivel> niveles = new ListaEnlazada<>();
-    private int nivelElegido = 1;
+    /** El mapa completo de la ciudad; cada lugar sabe en qué fase aparece. */
+    private final Grafo<Barrio> mapa;
     private final ArbolBinario<Etapa> campania;
     private final Ranking ranking;
     private final ListaEnlazada<String> corpus;
@@ -43,18 +41,16 @@ public class DatosJuego {
 
     public DatosJuego(Repositorio repositorio) {
         this.repositorio = repositorio;
-        for (int n = 1; n <= DatosIniciales.CANTIDAD_NIVELES; n++) {
-            niveles.agregar(new Nivel(n, DatosIniciales.nombreNivel(n), DatosIniciales.descripcionNivel(n),
-                    repositorio.cargarMapa(n)));
-        }
+        this.mapa = repositorio.cargarMapa();
         this.campania = repositorio.cargarCampania();
         this.ranking = repositorio.cargarRanking();
         this.corpus = repositorio.cargarCorpus();
         avisos.agregarTodos(repositorio.getAvisos());
-        for (int n = 1; n <= niveles.tamanio(); n++) {
-            if (!getNivel(n).getMapa().tieneCiclo()) {
-                avisos.agregar(Repositorio.nombreArchivoMapa(n)
-                        + ": no tiene circuitos (detección de ciclos): hay lugares sin retorno.");
+        for (int f = 1; f <= DatosIniciales.FASES; f++) {
+            Grafo<Barrio> parte = mapa.subgrafo(DatosIniciales.lugaresHastaFase(mapa, f));
+            if (parte.cantidadVertices() > 1 && !parte.tieneCiclo()) {
+                avisos.agregar(Repositorio.ARCHIVO_MAPA + ": la fase " + f
+                        + " no tiene circuitos (detección de ciclos): hay lugares sin retorno.");
             }
         }
         this.modelo = crearModelo(ordenMarkov);
@@ -72,7 +68,7 @@ public class DatosJuego {
     }
 
     public Partida nuevaPartida() throws JuegoException {
-        return new Partida(getNivelElegido(), campania, modelo, azar);
+        return new Partida(mapa, campania, modelo, azar);
     }
 
     /** Agrega el puntaje al ranking (ABB) y guarda ranking.txt. Devuelve true si entró al ranking. */
@@ -101,28 +97,9 @@ public class DatosJuego {
         return modelo;
     }
 
-    public Nivel getNivel(int numero) {
-        if (numero < 1 || numero > niveles.tamanio()) {
-            throw new IllegalArgumentException("Nivel inexistente: " + numero);
-        }
-        return niveles.obtener(numero - 1);
-    }
-
-    public int cantidadNiveles() {
-        return niveles.tamanio();
-    }
-
-    public Nivel getNivelElegido() {
-        return getNivel(nivelElegido);
-    }
-
-    public void elegirNivel(int numero) {
-        getNivel(numero); // valida
-        this.nivelElegido = numero;
-    }
-
+    /** El mapa completo (las 3 fases). */
     public Grafo<Barrio> getMapa() {
-        return getNivelElegido().getMapa();
+        return mapa;
     }
 
     public ArbolBinario<Etapa> getCampania() {

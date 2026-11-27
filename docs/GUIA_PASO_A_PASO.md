@@ -1,6 +1,6 @@
 # Guía paso a paso — de la idea al proyecto final
 
-Esta guía cuenta **en qué orden se construyó** "Ruta en Mapa Mágico" y qué hay que entender en cada paso para poder
+Esta guía cuenta **en qué orden se construyó** "El Peor GPS del Mundo" y qué hay que entender en cada paso para poder
 defenderlo. Cada paso dice qué archivos toca y cómo comprobar que quedó bien.
 
 ---
@@ -25,7 +25,7 @@ Checklist del enunciado → dónde se cumple:
 | Clase abstracta + interfaz con 2+ implementaciones | `ArchivoTexto`, `GeneradorRutaBase`, `GeneradorRuta` |
 | equals/hashCode, excepciones propias | `Barrio`, `Ruta`, `Puntaje`, `Etapa` · `JuegoException` y derivadas |
 | 3+ escenas | Menú, Partida, Fin (+ Ranking y Laboratorio) |
-| PruebaEstructuras con 15+ comprobaciones | `pruebas/PruebaEstructuras.java` (71) |
+| PruebaEstructuras con 15+ comprobaciones | `pruebas/PruebaEstructuras.java` (90) |
 
 ---
 
@@ -33,10 +33,11 @@ Checklist del enunciado → dónde se cumple:
 
 ### 1.1 La mecánica central
 1. El auto está en un barrio. El jugador **escribe** a dónde quiere ir.
-2. El juego calcula **3 rutas distintas**: la más corta (Dijkstra) y dos trampas creíbles.
-3. Carga **la nafta justa** para la más corta. El jugador tiene X segundos para elegir.
-4. Si elige otra ruta, el auto se queda sin nafta a mitad de camino (se ve la animación).
-5. Acertar o fallar define la etapa siguiente en un **árbol de campaña**.
+2. El juego calcula **N rutas distintas**: la más corta (Dijkstra) y N−1 trampas creíbles (N = 3, 6 o 12 según la fase).
+3. Carga **la nafta justa** para la más corta. El jugador tiene 30, 20 o 10 segundos para elegir.
+4. Si elige otra ruta, el auto se queda sin nafta a mitad de camino (se ve la animación) y pierde una vida.
+5. Acertar o fallar define la ronda siguiente en un **árbol de campaña**: acertar agranda el mapa (fase 1 → 2 → 3),
+   fallar repite la fase. Hay un solo mapa de 30 lugares; cada lugar sabe en qué fase aparece.
 
 ### 1.2 Asignar a cada estructura una decisión del juego
 Preguntarse para cada una: *¿qué pasaría si la saco?*
@@ -44,10 +45,10 @@ Preguntarse para cada una: *¿qué pasaría si la saco?*
 | Estructura | Decisión | Si la saco... |
 |---|---|---|
 | Grafo | Mapa, rutas, nafta, barrios alcanzables | no hay juego |
-| Árbol binario | Etapa siguiente (dificultad, tiempo, niebla) | no hay progresión |
+| Árbol binario | Ronda siguiente (fase, tiempo, niebla, multiplicador) | no hay progresión |
 | ABB | Ranking ordenado / tabla de Markov | no hay ranking |
 | Trie | Entender el destino escrito | no se puede elegir destino |
-| Markov | Nombres de ciudad y rutas | se pierde la "magia" visible |
+| Markov | Nombres de las rutas | se pierde la "magia" visible |
 
 ### 1.3 Diseñar los archivos (formato de una línea)
 Escribir un ejemplo de línea de cada archivo **antes** de programar (ver `ACTA_CONTRATO.md`). Para el árbol,
@@ -114,7 +115,8 @@ Archivos: `markov/EntradaMarkov.java`, `ResultadoGeneracion.java`, `ModeloMarkov
    por contexto para vivir en el **ABB** del paso 3.
 3. Entrenar: cada nombre se marca `"^^^nombre$"` y por cada letra se suma el sucesor a los contextos de largo 1..k.
 4. Generar con **control de calidad** (retroceso, fin forzado, reinicio, corte, respaldo) y devolver los avisos.
-5. Mostrarlo en pantalla: nombre de la ciudad en el HUD y la **pantalla Laboratorio** con k = 1..4 lado a lado.
+5. Mostrarlo en pantalla: un nombre de ruta de muestra en el menú, los nombres de las rutas en la partida y la
+   **pantalla Laboratorio** con k = 1..4 lado a lado.
 
 Comprobar: `[Modelo de Markov]` en las pruebas y tecla **M** en el menú.
 
@@ -144,10 +146,10 @@ Archivos: `tokens/Trie.java`, `Token.java`, `Normalizador.java`, `juego/reglas/I
 1. Trie de caracteres; los hijos de cada nodo en una `Lista` propia.
 2. `contiene` (exacta), `conPrefijo` (autocompletar), `tokenizar` (**coincidencia más larga**, respetando espacios).
 3. `Normalizador`: minúsculas y sin tildes ("Estación" = "estacion").
-4. `InterpreteDestino`: vocabulario = nombres de barrios + palabras de comando ("quiero", "ir", "al", "llevame"...).
-   El destino es el **último token reconocido que sea un barrio**.
+4. `InterpreteDestino`: vocabulario = nombres de los lugares visibles + palabras de comando ("quiero", "ir", "al", "llevame"...).
+   El destino es el **último token reconocido que sea un lugar del mapa**.
 
-Comprobar: `[Trie y tokenización]` y, en el juego, escribir `llevame al puerto v` + flecha →.
+Comprobar: `[Trie y tokenización]` y, en el juego, escribir `llevame al fogon de` + flecha →.
 
 ---
 
@@ -157,10 +159,12 @@ Archivos en `juego/reglas/`.
 
 1. Clases de dominio con **atributos `private` y validación** en constructor y setters: `Barrio`, `Etapa`, `Puntaje`, `Ruta`.
 2. `equals`/`hashCode`: `Barrio` (por nombre normalizado), `Ruta` (por secuencia de barrios), `Puntaje`, `Etapa`.
-3. **Interfaz `GeneradorRuta`** + **abstracta `GeneradorRutaBase`** (Template Method) + 4 estrategias:
-   `RutaMasCorta` (Dijkstra), `RutaMenosCalles` (BFS), `RutaConParada` (2 Dijkstra), `RutaDesvio` (DFS aleatorio).
-4. `Partida`: posición (vértice del grafo) y etapa (nodo del árbol). `prepararRonda` arma 3 rutas **distintas** y con costo
-   **mayor** que la óptima; `elegirRuta` decide si alcanzó la nafta; `avanzarEtapa` baja por el árbol.
+3. **Interfaz `GeneradorRuta`** + **abstracta `GeneradorRutaBase`** (Template Method) + 5 estrategias:
+   `RutaMasCorta` (Dijkstra), `RutaMenosCalles` (BFS), `RutaConParada` (2 Dijkstra), `RutaDesvio` y `RutaAleatoria` (DFS aleatorio).
+4. `Partida`: posición (vértice del grafo), etapa (nodo del árbol) y fase. Muestra el **subgrafo** de la fase
+   (`Grafo.subgrafo`). `prepararRonda` arma N rutas **distintas** y con costo **mayor** que la óptima (se queda con las más
+   baratas usando la `ColaPrioridad`); `elegirRuta` decide si alcanzó la nafta; `avanzarEtapa` baja por el árbol y, si cambia
+   de fase, calcula la `Expansion` (BFS por capas de los lugares nuevos).
 5. Excepciones propias: `JuegoException` → `DestinoInvalidoException`, `RutaInexistenteException`.
 6. `Ranking` sobre el ABB (se elimina el peor al pasar de 10).
 
@@ -181,7 +185,7 @@ Archivos en `persistencia/`.
 3. `Repositorio` junta los 4 y sus avisos (se muestran en el menú).
 4. `CrearDatosIniciales` regenera la carpeta `datos/`.
 
-Comprobar: `[Persistencia]` en las pruebas, y a mano: borrar `datos/ranking.txt`, romper una línea de `datos/mapa_mediana.txt`
+Comprobar: `[Persistencia]` en las pruebas, y a mano: borrar `datos/ranking.txt`, romper una línea de `datos/mapa.txt`
 (ej. `A;Plaza 25 de Mayo;Narnia;3`) y abrir el juego → el menú muestra los avisos y se puede jugar igual.
 
 ---
@@ -191,7 +195,7 @@ Comprobar: `[Persistencia]` en las pruebas, y a mano: borrar `datos/ranking.txt`
 Archivos: `juego/pantallas/*` y `juego/Main.java`. El motor es el del **kit** (`motor.Ventana`, `Motor`, `Escena`,
 `Entrada`, `Temporizador`) y **no se modifica**.
 
-1. `Main`: `Ventana.abrir("Ruta en Mapa Mágico", 1000, 700, new MenuEscena(new DatosJuego()))`.
+1. `Main`: `Ventana.abrir("El Peor GPS del Mundo", 1000, 700, new MenuEscena(new DatosJuego()))`.
 2. **`EscenaJuego`** (abstracta, extiende `motor.Escena`): el kit trabaja por consulta (en cada paso se pregunta
    `getEntrada().fuePresionada(tecla)`), y nuestras escenas reaccionan a eventos. Esta clase traduce una sola vez:
    letras A–Z, dígitos y espacio → `caracterEscrito(c)`; Enter, Esc, Backspace, flechas → `teclaPresionada(codigo)`;
@@ -200,9 +204,10 @@ Archivos: `juego/pantallas/*` y `juego/Main.java`. El motor es el del **kit** (`
 3. Cambiar de escena: `getContexto().irA(nuevaEscena)`; salir: `getContexto().salir()`.
 4. `MenuEscena` → `PartidaEscena` → `FinEscena` → `RankingEscena`; y `LaboratorioEscena` desde el menú.
    `DatosJuego` guarda lo cargado de los archivos (no se llama `Contexto` para no confundirla con `motor.Contexto`).
-3. `PartidaEscena` dibuja **el grafo** (nodos, aristas con flecha, litros; bonus del enunciado) y tiene 4 fases:
-   destino (trie), rutas (cuenta regresiva), viaje (**Cola** de barrios pendientes) y resultado.
-4. `FinEscena` dibuja **el árbol de campaña** con el camino recorrido.
+5. `PartidaEscena` dibuja **el grafo** (nodos, aristas con flecha, litros; bonus del enunciado) y tiene 5 momentos
+   (`enum Momento`): destino (trie), rutas (cuenta regresiva), viaje (**Cola** de lugares pendientes), resultado y
+   expansión (el mapa crece por capas).
+6. `FinEscena` dibuja **el árbol de campaña** con el camino recorrido.
 
 Comprobar: `ejecutar.bat` y jugar una partida completa.
 
@@ -210,7 +215,7 @@ Comprobar: `ejecutar.bat` y jugar una partida completa.
 
 ## Paso 10 — Pruebas, informe y diagrama (día 6: congelamiento de código)
 
-1. `probar.bat` → el verificador del kit dice `OK` tres veces y nuestras pruebas `79 pasaron, 0 fallaron`.
+1. `probar.bat` → el verificador del kit dice `OK` tres veces y nuestras pruebas `90 pasaron, 0 fallaron`.
 2. Completar los nombres en `docs/INFORME_TECNICO.md` (sección 8) y revisar que todos entiendan el Big-O (sección 3).
 3. Exportar `docs/DIAGRAMA_CLASES.md` a imagen en <https://mermaid.live>.
 4. Pasar el informe a Word/PDF si el docente lo pide así (máximo 6 páginas).
@@ -240,8 +245,8 @@ Comprobar: `ejecutar.bat` y jugar una partida completa.
 ## Paso 12 — Guion de la demo (5 minutos) y defensa
 
 1. `compilar.bat` en vivo (compila de cero).
-2. Menú: mostrar el nombre de ciudad generado por Markov. Tecla **M**: comparar k = 1..4.
-3. Jugar: escribir `quiero ir al puerto v` → **flecha →** → Enter. Señalar los **tokens** en el panel.
+2. Menú: mostrar el nombre de ruta de muestra generado por Markov. Tecla **M**: comparar k = 1..4.
+3. Jugar: escribir `quiero ir al fogon de` → **flecha →** → Enter. Señalar los **tokens** en el panel.
 4. Elegir una ruta incorrecta a propósito → el auto se queda **sin nafta** → la verde es la de Dijkstra.
 5. Terminar y guardar el puntaje → ranking (ABB).
 6. **Cerrar y volver a abrir**: el ranking sigue.

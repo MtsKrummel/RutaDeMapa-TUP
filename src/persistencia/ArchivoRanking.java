@@ -8,9 +8,9 @@ import juego.reglas.Ranking;
 /**
  * Archivo del RANKING (datos/ranking.txt). Una línea por puntaje, de mejor a peor:
  *
- *   nombre;puntos;aciertos;nivel        ej.: Ana;640;4;2
+ *   nombre;puntos;aciertos;fase        ej.: Ana;640;4;2   (fase = la más alta a la que llegó)
  *
- * Compatibilidad: una línea vieja de 3 campos (sin nivel) se acepta como nivel 1.
+ * Compatibilidad: una línea vieja de 3 campos (sin fase) se acepta como fase 1.
  *
  * Al cargar, cada línea se inserta en el ABB del ranking (si el archivo estaba desordenado, el ABB lo ordena).
  * Repetidos exactos (mismo nombre, puntos y aciertos) se guardan una sola vez.
@@ -32,8 +32,8 @@ public class ArchivoRanking extends ArchivoTexto<Ranking> {
         if (campos.length != 3 && campos.length != 4) {
             throw new LineaDanadaException("se esperaban 4 campos y hay " + campos.length);
         }
-        int nivel = campos.length == 4 ? entero(campos[3], "nivel") : 1;
-        ranking.agregar(new Puntaje(campos[0], entero(campos[1], "puntos"), entero(campos[2], "aciertos"), nivel));
+        int fase = campos.length == 4 ? entero(campos[3], "fase") : 1;
+        ranking.agregar(new Puntaje(campos[0], entero(campos[1], "puntos"), entero(campos[2], "aciertos"), fase));
     }
 
     @Override
@@ -49,7 +49,7 @@ public class ArchivoRanking extends ArchivoTexto<Ranking> {
     @Override
     protected ListaEnlazada<String> encabezado() {
         ListaEnlazada<String> l = new ListaEnlazada<>();
-        l.agregar("Ranking (de mejor a peor). nombre;puntos;aciertos;nivel");
+        l.agregar("Ranking (de mejor a peor). nombre;puntos;aciertos;fase");
         return l;
     }
 
@@ -59,7 +59,7 @@ public class ArchivoRanking extends ArchivoTexto<Ranking> {
         Iterador<Puntaje> it = ranking.mejores().iterador();
         while (it.hayMas()) {
             Puntaje p = it.siguiente();
-            l.agregar(p.getNombre() + ";" + p.getPuntos() + ";" + p.getAciertos() + ";" + p.getNivel());
+            l.agregar(p.getNombre() + ";" + p.getPuntos() + ";" + p.getAciertos() + ";" + p.getFase());
         }
         return l;
     }

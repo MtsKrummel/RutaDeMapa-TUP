@@ -1,4 +1,4 @@
-# Diagrama de clases — Ruta en Mapa Mágico
+# Diagrama de clases — El Peor GPS del Mundo
 
 > Se ve como dibujo en VS Code (extensión *Markdown Preview Mermaid Support*), en GitHub o pegándolo en <https://mermaid.live>.
 > Para el entregable: exportarlo como PNG/PDF desde mermaid.live.
@@ -74,14 +74,16 @@ classDiagram
     class RutaMenosCalles
     class RutaConParada
     class RutaDesvio
+    class RutaAleatoria
     class Partida {
-      -nodoActual: NodoBinario~Etapa~ -posicion: Barrio
-      +prepararRonda(Barrio) +elegirRuta(int,double) ResultadoRonda +avanzarEtapa()
+      -mapaCompleto: Grafo~Barrio~ -mapa: Grafo~Barrio~ -fase
+      -nodoActual: NodoBinario~Etapa~ -posicion: Barrio -vidas
+      +prepararRonda(Barrio) +elegirRuta(int,double) ResultadoRonda +avanzarEtapa() +getUltimaExpansion()
     }
+    class Expansion { +calcular(nuevo, viejos)$ +capaDe(Barrio) +getCapa(int) }
     class InterpreteDestino { +interpretar(String) Barrio +sugerencias(String,int) +autocompletar(String) }
-    class Barrio { equals/hashCode por nombre normalizado }
-    class Nivel { -numero -nombre -mapa: Grafo~Barrio~ +getMultiplicador() }
-    class Etapa
+    class Barrio { -fase  equals/hashCode por nombre normalizado }
+    class Etapa { -fase -segundos -multiplicador -niebla +getCantidadRutas() }
     class Ruta
     class Puntaje { Comparable }
     class Ranking { +agregar(Puntaje) +mejores() Lista~Puntaje~ }
@@ -123,9 +125,12 @@ classDiagram
     GeneradorRutaBase <|-- RutaMenosCalles
     GeneradorRutaBase <|-- RutaConParada
     GeneradorRutaBase <|-- RutaDesvio
-    Partida o-- GeneradorRuta : 1 óptimo + 3 alternativos
-    Partida --> Nivel : ciudad elegida
-    Nivel --> Grafo : mapa
+    GeneradorRutaBase <|-- RutaAleatoria
+    Partida o-- GeneradorRuta : 1 óptimo + 4 alternativos
+    Partida --> Grafo : mapa completo y subgrafo visible
+    Partida --> Expansion : cómo creció
+    Expansion ..> ColaEnlazada : BFS por capas
+    Partida ..> ColaPrioridad : elige las rutas más baratas
     Partida --> ArbolBinario : campaña de Etapa
     Partida --> ModeloMarkov : nombres
     Partida *-- InterpreteDestino
@@ -156,8 +161,8 @@ classDiagram
 
 | Tipo | Implementaciones | Polimorfismo real |
 |---|---|---|
-| Interfaz `GeneradorRuta` | `RutaMasCorta`, `RutaMenosCalles`, `RutaConParada`, `RutaDesvio` | `Partida` recorre una `Lista<GeneradorRuta>` mezclada y llama `generar()` sin saber cuál es cuál. |
-| Abstracta `GeneradorRutaBase` | las cuatro de arriba | Template Method: `generar()` es `final`; cada una solo redefine `buscarCamino()`. |
+| Interfaz `GeneradorRuta` | `RutaMasCorta`, `RutaMenosCalles`, `RutaConParada`, `RutaDesvio`, `RutaAleatoria` | `Partida` recorre una `Lista<GeneradorRuta>` mezclada (más la óptima y la al azar) y llama `generar()` sin saber cuál es cuál. |
+| Abstracta `GeneradorRutaBase` | las cinco de arriba | Template Method: `generar()` es `final`; cada una solo redefine `buscarCamino()`. |
 | Abstracta `ArchivoTexto<D>` | `ArchivoMapa`, `ArchivoCampania`, `ArchivoRanking`, `ArchivoCorpus` | `cargar()`/`guardar()` comunes (try-with-resources, `.bak`, líneas dañadas); cada archivo define su formato. |
 | Abstracta `EscenaJuego` (propia, extiende `motor.Escena` del kit) | 5 escenas | `actualizar()` es `final`: traduce la entrada del kit a eventos y llama a `actualizarEscena()` de cada escena. |
 | Interfaces `Lista`, `Pila`, `Cola` (kit) | `ListaEnlazada`, `PilaEnlazada`, `ColaEnlazada` | El verificador del kit las prueba solo a través de la interfaz. |

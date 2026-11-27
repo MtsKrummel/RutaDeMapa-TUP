@@ -11,6 +11,6 @@ import motor.Ventana;
 public class Main {
 
     public static void main(String[] args) {
-        Ventana.abrir("Ruta en Mapa Mágico", 1000, 700, new MenuEscena(new DatosJuego()));
+        Ventana.abrir("El Peor GPS del Mundo", 1000, 700, new MenuEscena(new DatosJuego()));
     }
 }

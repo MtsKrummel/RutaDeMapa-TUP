@@ -11,9 +11,7 @@ public class CrearDatosIniciales {
 
     public static void main(String[] args) {
         Repositorio repo = new Repositorio();
-        for (int nivel = 1; nivel <= DatosIniciales.CANTIDAD_NIVELES; nivel++) {
-            repo.guardarMapa(nivel, DatosIniciales.mapa(nivel));
-        }
+        repo.guardarMapa(DatosIniciales.mapa());
         repo.guardarTodo(DatosIniciales.campania(), new Ranking(), DatosIniciales.corpus());
         System.out.println("Datos iniciales escritos en la carpeta " + Repositorio.CARPETA + "/");
     }
