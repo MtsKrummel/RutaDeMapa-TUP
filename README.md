@@ -46,7 +46,7 @@ Los nombres son lugares reales de Resistencia y alrededores; las posiciones son 
 ## Sprites del auto
 
 El jugador maneja un **Ford Falcon verde** en pixel art: 4 direcciones × 6 cuadros, en
-`recursos/sprites/ford_falcon_verde/` (nombres `falcon_verde_<direccion>_<cuadro>.png`, ver el `LEEME.md` de esa carpeta).
+`recursos/sprites/ford_falcon_verde/` (nombres `falcon_verde_<direccion>_<cuadro>.png`).
 Se cargan con `javax.swing.ImageIcon` en `juego.pantallas.SpritesAuto`; si falta alguno, el menú lo avisa y se dibuja un
 auto simple. Se regeneran con `python herramientas/generar_sprites_falcon.py`.
 
@@ -76,4 +76,4 @@ El kit publicado **no compila**: `ListaBase` hace `@Override` de `contiene`, `qu
 una versión corregida.
 
 Documentación: [docs/INFORME_TECNICO.md](docs/INFORME_TECNICO.md) · [docs/DIAGRAMA_CLASES.md](docs/DIAGRAMA_CLASES.md) ·
-[docs/ACTA_CONTRATO.md](docs/ACTA_CONTRATO.md) · [docs/GUIA_PASO_A_PASO.md](docs/GUIA_PASO_A_PASO.md)
+[docs/ACTA_CONTRATO.md](docs/ACTA_CONTRATO.md) · [docs/Presentacion-juego/](docs/Presentacion-juego/)
