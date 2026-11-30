@@ -1,4 +1,5 @@
 <img width="1672" height="941" alt="El Peor GPS del Mundo" src="https://github.com/user-attachments/assets/23a30a02-f372-4643-a775-a979a09170df" />
+
 # El Peor GPS del Mundo — Game Jam Java II
 
 Juego 2D en Java (solo librería estándar, Java 11+) construido sobre el **kit de la cátedra**
